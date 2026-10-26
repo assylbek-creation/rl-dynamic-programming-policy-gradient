@@ -4,6 +4,8 @@
 # logs/ must exist before sbatch (it is in the repo as logs/.gitkeep). Python env: $PYTHON,
 # default ~/mlds_hw1/env (torch CPU, gymnasium[atari], ale-py, numpy, matplotlib).
 # A task that hits the time limit can be resubmitted: pong.py resumes from last.pt.
+# Extra runs, e.g. the lr 0.01 lines 13-14 with a shorter budget:
+#   sbatch --array=13-14 -t 03:00:00 --export=ALL,MAX_HOURS=2.5 slurm/pong_train.sh
 #SBATCH -A p30845
 #SBATCH -p normal
 #SBATCH -N 1
@@ -28,4 +30,4 @@ echo "node $(hostname) task $SLURM_ARRAY_TASK_ID -> $OUT"
 
 # 16 env worker processes + the learner process (4 torch threads) on 20 cores.
 "$PY" pg/pong.py --baseline "$BASELINE" --lr "$LR" --seed "$SEED" \
-    --n-envs 16 --torch-threads 4 --max-hours 7.5 --out "$OUT"
+    --n-envs 16 --torch-threads 4 --max-hours "${MAX_HOURS:-7.5}" --out "$OUT"

@@ -10,3 +10,5 @@ value 3e-4 0
 value 3e-4 1
 value 1e-4 0
 value 1e-4 1
+none 1e-2 0
+value 1e-2 0
