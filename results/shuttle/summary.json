@@ -19,6 +19,6 @@
   "runtime_s": {
     "enumeration": 0.01,
     "value_iteration": 0.008,
-    "policy_iteration": 0.001
+    "policy_iteration": 0.003
   }
 }

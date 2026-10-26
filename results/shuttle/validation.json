@@ -39,47 +39,50 @@
     "per_state": {
       "0": {
         "V*": 576.67,
-        "MC_mean": 576.78,
+        "MC_mean": 576.46,
         "CI95": 0.43,
-        "z": 0.49
+        "z": -0.93
       },
       "12": {
         "V*": 672.89,
-        "MC_mean": 673.15,
+        "MC_mean": 672.79,
         "CI95": 0.42,
-        "z": 1.2
+        "z": -0.49
       },
       "13": {
         "V*": 676.67,
-        "MC_mean": 676.48,
+        "MC_mean": 676.46,
         "CI95": 0.43,
-        "z": -0.85
+        "z": -0.95
       },
       "50": {
         "V*": 1001.53,
-        "MC_mean": 1001.5,
+        "MC_mean": 1002.1,
         "CI95": 0.43,
-        "z": -0.11
+        "z": 2.62
       },
       "150": {
         "V*": 2665.04,
-        "MC_mean": 2664.73,
+        "MC_mean": 2664.51,
         "CI95": 0.82,
-        "z": -0.73
+        "z": -1.26
       },
       "200": {
         "V*": 3821.59,
-        "MC_mean": 3822.37,
+        "MC_mean": 3820.96,
         "CI95": 1.04,
-        "z": 1.47
+        "z": -1.17
       }
     },
-    "MC_cost_threshold25_from_0": 860.28,
+    "pooled_chi2_6dof": 11.84,
+    "p_value": 0.066,
+    "MC_cost_threshold25_from_0": 860.74,
     "exact_threshold25": 860.42
   },
   "T5_deterministic_arrivals": {
     "pass": true,
     "threshold": 13,
+    "closed_form_V0": 569.753019,
     "simulated_V0": 569.753019,
     "linear_solve_V0": 569.753019,
     "first_states": [
@@ -120,7 +123,7 @@
       "gamma=0": null
     },
     "max_V_when_c_h_0": 0.0,
-    "expected": "c_f=0 -> 1, others -> never (None)"
+    "expected": "c_f=0 -> 1 (s=0 is a tie, broken towards waiting); c_f huge, c_h=0 -> never; gamma=0 -> never because the myopic cost 100 + 2(s-15)^+ > 2s for every s"
   },
   "T7_monotonicity": {
     "pass": true,
@@ -129,10 +132,11 @@
     "V_nondecreasing_in_s": true,
     "policy_is_threshold": true
   },
-  "T8_state_cap": {
+  "T8_cap_never_binds_under_optimal_policy": {
     "pass": true,
-    "max_diff_V_on_s_le_100": "2.27e-13",
-    "threshold_smax400": 13
+    "max_diff_V_on_all_s_le_200": "4.55e-13",
+    "threshold_smax400": 13,
+    "note": "the actual boundary behaviour is checked against closed forms in T12"
   },
   "T9_value_iteration_start": {
     "pass": true,
@@ -140,7 +144,7 @@
     "iterations": {
       "zeros": 500,
       "constant_1e5": 598,
-      "random": 533
+      "random": 530
     }
   },
   "T10_horizon_effect": {
@@ -180,89 +184,110 @@
       "V*(s)": 576.67,
       "action": 0,
       "cost": 0.0,
-      "arrivals": 5,
-      "next_s": 5
+      "arrivals": 1,
+      "next_s": 1
     },
     {
       "t": 1,
-      "s": 5,
-      "V*(s)": 625.44,
+      "s": 1,
+      "V*(s)": 587.44,
       "action": 0,
-      "cost": 10.0,
-      "arrivals": 4,
-      "next_s": 9
-    },
-    {
-      "t": 2,
-      "s": 9,
-      "V*(s)": 654.98,
-      "action": 0,
-      "cost": 18.0,
-      "arrivals": 4,
-      "next_s": 13
-    },
-    {
-      "t": 3,
-      "s": 13,
-      "V*(s)": 676.67,
-      "action": 1,
-      "cost": 100.0,
+      "cost": 2.0,
       "arrivals": 2,
-      "next_s": 2
-    },
-    {
-      "t": 4,
-      "s": 2,
-      "V*(s)": 597.77,
-      "action": 0,
-      "cost": 4.0,
-      "arrivals": 1,
       "next_s": 3
     },
     {
-      "t": 5,
+      "t": 2,
       "s": 3,
       "V*(s)": 607.61,
       "action": 0,
       "cost": 6.0,
-      "arrivals": 4,
-      "next_s": 7
+      "arrivals": 5,
+      "next_s": 8
     },
     {
-      "t": 6,
-      "s": 7,
-      "V*(s)": 641.57,
+      "t": 3,
+      "s": 8,
+      "V*(s)": 648.86,
       "action": 0,
-      "cost": 14.0,
-      "arrivals": 5,
+      "cost": 16.0,
+      "arrivals": 3,
+      "next_s": 11
+    },
+    {
+      "t": 4,
+      "s": 11,
+      "V*(s)": 666.17,
+      "action": 0,
+      "cost": 22.0,
+      "arrivals": 1,
       "next_s": 12
     },
     {
-      "t": 7,
+      "t": 5,
       "s": 12,
       "V*(s)": 672.89,
       "action": 0,
       "cost": 24.0,
-      "arrivals": 1,
-      "next_s": 13
+      "arrivals": 3,
+      "next_s": 15
     },
     {
-      "t": 8,
-      "s": 13,
+      "t": 6,
+      "s": 15,
       "V*(s)": 676.67,
       "action": 1,
       "cost": 100.0,
-      "arrivals": 4,
+      "arrivals": 3,
+      "next_s": 3
+    },
+    {
+      "t": 7,
+      "s": 3,
+      "V*(s)": 607.61,
+      "action": 0,
+      "cost": 6.0,
+      "arrivals": 1,
       "next_s": 4
     },
     {
-      "t": 9,
+      "t": 8,
       "s": 4,
       "V*(s)": 616.85,
       "action": 0,
       "cost": 8.0,
-      "arrivals": 5,
+      "arrivals": 4,
+      "next_s": 8
+    },
+    {
+      "t": 9,
+      "s": 8,
+      "V*(s)": 648.86,
+      "action": 0,
+      "cost": 16.0,
+      "arrivals": 1,
       "next_s": 9
     }
-  ]
+  ],
+  "T12_closed_forms": {
+    "pass": true,
+    "V_never(200) = c_h*200/(1-g)": "8000.000000 vs 8000.000000",
+    "V_always(s<=K) = c_f/(1-g)": "2000.000000 vs 2000.000000",
+    "max |V_{T-1}(s) - c_h s|": "0.000000 vs 0.000000",
+    "V_never_0_capped": 2203.91,
+    "V_never_0_uncapped_closed_form": 2280.0
+  },
+  "T13_threshold_robustness": {
+    "pass": true,
+    "Q_wait_minus_Q_dispatch": {
+      "12": -3.78,
+      "13": 4.1
+    },
+    "threshold_by_VI_eps": {
+      "100.0": 13,
+      "10.0": 13,
+      "1.0": 13,
+      "1e-06": 13
+    }
+  }
 }
