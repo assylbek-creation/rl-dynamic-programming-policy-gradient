@@ -1,0 +1,14 @@
+{
+  "baseline": "value",
+  "lr": 0.001,
+  "lr_value": 0.001,
+  "value_steps": 3,
+  "gamma": 0.95,
+  "bootstrap_truncation": false,
+  "discount_from_start": true,
+  "hidden": 64,
+  "episodes": 5000,
+  "eval_episodes": 500,
+  "seed": 4,
+  "out": "results/cartpole/main/lab_value_s4"
+}

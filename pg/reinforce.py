@@ -9,15 +9,18 @@ import torch
 import torch.nn as nn
 
 
-def discounted_returns(rewards, gamma, reset_on_nonzero=False):
+def discounted_returns(rewards, gamma, reset_on_nonzero=False, bootstrap=0.0):
     """Reward-to-go G_t = sum_{k>=t} gamma^(k-t) r_k, computed backwards in O(T).
+
+    bootstrap: value of the state after the last step, added as gamma^(T-t) * bootstrap. Used when an
+    episode is cut by a time limit (truncated) rather than ended by the environment.
 
     reset_on_nonzero: Pong-specific. A non-zero reward marks the end of a point (rally); the
     game is re-served afterwards, so actions in one point do not influence later points. We
     therefore restart the discounted sum at each point boundary (Karpathy, 2016).
     """
     G = np.zeros(len(rewards), dtype=np.float32)
-    running = 0.0
+    running = float(bootstrap)
     for t in reversed(range(len(rewards))):
         if reset_on_nonzero and rewards[t] != 0:
             running = 0.0
@@ -41,7 +44,9 @@ def make_advantages(returns, baseline, values=None):
     """returns: tensor of G_t for the whole batch (all episodes concatenated).
 
     baseline = 'none'  -> A_t = G_t                         (Part 1, plain REINFORCE)
-               'mean'  -> A_t = (G_t - mean(G)) / std(G)     (constant baseline per batch)
+               'mean'  -> A_t = (G_t - mean(G)) / std(G)     (return standardization over the batch: a
+                                                            heuristic, not a pure baseline -- the mean depends
+                                                            on the sampled episode(s) and 1/std rescales)
                'value' -> A_t = G_t - V(s_t)                 (state-dependent, learned baseline)
     """
     if baseline == "none":

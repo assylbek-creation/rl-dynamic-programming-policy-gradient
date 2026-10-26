@@ -1,0 +1,14 @@
+{
+  "baseline": "mean",
+  "lr": 0.001,
+  "lr_value": 0.001,
+  "value_steps": 3,
+  "gamma": 0.95,
+  "bootstrap_truncation": false,
+  "discount_from_start": false,
+  "hidden": 64,
+  "episodes": 2000,
+  "eval_episodes": 500,
+  "seed": 0,
+  "out": "results/cartpole/sweep/mean_lr0.001_s0"
+}

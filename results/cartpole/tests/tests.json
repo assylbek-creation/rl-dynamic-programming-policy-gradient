@@ -1,0 +1,591 @@
+{
+  "V1_estimator_unbiased_toy": {
+    "pass": true,
+    "samples": 30000,
+    "lab_formula": {
+      "rel_error_vs_own_target": 0.0041,
+      "max_abs_z": 0.49,
+      "rel_diff_vs_grad_J": 0.0041,
+      "total_variance": 7.2697
+    },
+    "reward_to_go": {
+      "rel_error_vs_own_target": 0.0043,
+      "max_abs_z": 0.56,
+      "rel_diff_vs_grad_J": 0.1682,
+      "total_variance": 8.3402
+    },
+    "lab_formula+constant_baseline": {
+      "rel_error_vs_own_target": 0.0022,
+      "max_abs_z": 0.69,
+      "rel_diff_vs_grad_J": 0.0022,
+      "total_variance": 1.0864
+    },
+    "note": "reward-to-go without gamma^t is biased w.r.t. grad J; predicted |ratio| 1.163"
+  },
+  "V3_random_policy_reference": {
+    "pass": null,
+    "mean": 22.43,
+    "std": 12.88,
+    "max": 125.0
+  },
+  "V6_lr_baseline_sweep": {
+    "pass": null,
+    "random_policy_mean": 22.4
+  },
+  "V6_table": {
+    "none  lr=0.01": {
+      "seeds": 5,
+      "reached_ma100_475": 3,
+      "median_first_episode_475": 970,
+      "final_ma100_mean": 257.2,
+      "eval500_mean_over_seeds": 270.2,
+      "eval500_worst_seed": 53.3,
+      "seeds_eval_ge_475": 2
+    },
+    "mean  lr=0.01": {
+      "seeds": 5,
+      "reached_ma100_475": 4,
+      "median_first_episode_475": 637,
+      "final_ma100_mean": 327.9,
+      "eval500_mean_over_seeds": 407.7,
+      "eval500_worst_seed": 150.6,
+      "seeds_eval_ge_475": 3
+    },
+    "value lr=0.01": {
+      "seeds": 5,
+      "reached_ma100_475": 3,
+      "median_first_episode_475": 491,
+      "final_ma100_mean": 348.4,
+      "eval500_mean_over_seeds": 370.6,
+      "eval500_worst_seed": 121.8,
+      "seeds_eval_ge_475": 3
+    },
+    "none  lr=0.003": {
+      "seeds": 5,
+      "reached_ma100_475": 2,
+      "median_first_episode_475": 924,
+      "final_ma100_mean": 324.3,
+      "eval500_mean_over_seeds": 375.0,
+      "eval500_worst_seed": 180.1,
+      "seeds_eval_ge_475": 2
+    },
+    "mean  lr=0.003": {
+      "seeds": 5,
+      "reached_ma100_475": 5,
+      "median_first_episode_475": 809,
+      "final_ma100_mean": 390.5,
+      "eval500_mean_over_seeds": 338.4,
+      "eval500_worst_seed": 123.2,
+      "seeds_eval_ge_475": 2
+    },
+    "value lr=0.003": {
+      "seeds": 5,
+      "reached_ma100_475": 5,
+      "median_first_episode_475": 560,
+      "final_ma100_mean": 380.4,
+      "eval500_mean_over_seeds": 316.4,
+      "eval500_worst_seed": 165.1,
+      "seeds_eval_ge_475": 2
+    },
+    "none  lr=0.001": {
+      "seeds": 5,
+      "reached_ma100_475": 1,
+      "median_first_episode_475": 1970,
+      "final_ma100_mean": 281.7,
+      "eval500_mean_over_seeds": 261.9,
+      "eval500_worst_seed": 197.1,
+      "seeds_eval_ge_475": 0
+    },
+    "mean  lr=0.001": {
+      "seeds": 5,
+      "reached_ma100_475": 4,
+      "median_first_episode_475": 1486,
+      "final_ma100_mean": 370.7,
+      "eval500_mean_over_seeds": 404.1,
+      "eval500_worst_seed": 323.3,
+      "seeds_eval_ge_475": 1
+    },
+    "value lr=0.001": {
+      "seeds": 5,
+      "reached_ma100_475": 5,
+      "median_first_episode_475": 1338,
+      "final_ma100_mean": 453.9,
+      "eval500_mean_over_seeds": 447.1,
+      "eval500_worst_seed": 285.8,
+      "seeds_eval_ge_475": 3
+    },
+    "none  lr=0.01 gamma^t (lab formula)": {
+      "seeds": 5,
+      "reached_ma100_475": 1,
+      "median_first_episode_475": 1316,
+      "final_ma100_mean": 142.4,
+      "eval500_mean_over_seeds": 135.0,
+      "eval500_worst_seed": 9.3,
+      "seeds_eval_ge_475": 1
+    },
+    "value lr=0.01 gamma^t (lab formula)": {
+      "seeds": 5,
+      "reached_ma100_475": 4,
+      "median_first_episode_475": 656,
+      "final_ma100_mean": 248.0,
+      "eval500_mean_over_seeds": 353.2,
+      "eval500_worst_seed": 9.4,
+      "seeds_eval_ge_475": 3
+    }
+  },
+  "V8_main_runs_lr1e-3_5000ep": {
+    "pass": null
+  },
+  "V8_table": {
+    "part1_none": {
+      "seeds": 5,
+      "reached_ma100_475": 5,
+      "median_first_episode_475": 3068,
+      "final_ma100_mean": 350.1,
+      "eval500_mean_over_seeds": 340.9,
+      "eval500_worst_seed": 133.2,
+      "seeds_eval_ge_475": 1
+    },
+    "part2_value": {
+      "seeds": 5,
+      "reached_ma100_475": 5,
+      "median_first_episode_475": 1338,
+      "final_ma100_mean": 467.0,
+      "eval500_mean_over_seeds": 439.8,
+      "eval500_worst_seed": 267.4,
+      "seeds_eval_ge_475": 3
+    },
+    "part2_value_bootstrap": {
+      "seeds": 5,
+      "reached_ma100_475": 5,
+      "median_first_episode_475": 1066,
+      "final_ma100_mean": 461.4,
+      "eval500_mean_over_seeds": 440.5,
+      "eval500_worst_seed": 206.7,
+      "seeds_eval_ge_475": 4
+    },
+    "lab_none": {
+      "seeds": 5,
+      "reached_ma100_475": 1,
+      "median_first_episode_475": 4197,
+      "final_ma100_mean": 234.4,
+      "eval500_mean_over_seeds": 230.3,
+      "eval500_worst_seed": 126.9,
+      "seeds_eval_ge_475": 0
+    },
+    "lab_value": {
+      "seeds": 5,
+      "reached_ma100_475": 1,
+      "median_first_episode_475": 2961,
+      "final_ma100_mean": 337.6,
+      "eval500_mean_over_seeds": 366.9,
+      "eval500_worst_seed": 292.1,
+      "seeds_eval_ge_475": 0
+    }
+  },
+  "headline": {
+    "rule": "median eval-mean seed, separately for each part",
+    "part1_none": {
+      "seed": 1,
+      "eval_mean": 406.7,
+      "eval_std": 111.9,
+      "run_dir": "results/cartpole/main/part1_none_s1"
+    },
+    "part2_value": {
+      "seed": 3,
+      "eval_mean": 490.0,
+      "eval_std": 36.6,
+      "run_dir": "results/cartpole/main/part2_value_s3"
+    }
+  },
+  "per_seed": {
+    "part1_none": {
+      "0": {
+        "eval_mean": 497.5,
+        "eval_std": 21.1,
+        "frac_500": 0.978,
+        "final_ma100": 493.8
+      },
+      "1": {
+        "eval_mean": 406.7,
+        "eval_std": 111.9,
+        "frac_500": 0.466,
+        "final_ma100": 442.1
+      },
+      "2": {
+        "eval_mean": 133.2,
+        "eval_std": 26.1,
+        "frac_500": 0.0,
+        "final_ma100": 151.1
+      },
+      "3": {
+        "eval_mean": 457.3,
+        "eval_std": 81.7,
+        "frac_500": 0.678,
+        "final_ma100": 479.4
+      },
+      "4": {
+        "eval_mean": 209.6,
+        "eval_std": 29.3,
+        "frac_500": 0.0,
+        "final_ma100": 184.3
+      }
+    },
+    "part2_value": {
+      "0": {
+        "eval_mean": 446.5,
+        "eval_std": 92.0,
+        "frac_500": 0.644,
+        "final_ma100": 412.5
+      },
+      "1": {
+        "eval_mean": 499.7,
+        "eval_std": 4.8,
+        "frac_500": 0.994,
+        "final_ma100": 500.0
+      },
+      "2": {
+        "eval_mean": 495.4,
+        "eval_std": 25.9,
+        "frac_500": 0.94,
+        "final_ma100": 497.6
+      },
+      "3": {
+        "eval_mean": 490.0,
+        "eval_std": 36.6,
+        "frac_500": 0.898,
+        "final_ma100": 491.8
+      },
+      "4": {
+        "eval_mean": 267.4,
+        "eval_std": 86.1,
+        "frac_500": 0.016,
+        "final_ma100": 433.1
+      }
+    }
+  },
+  "V2_gradient_variance_and_bias": {
+    "pass": true,
+    "episodes_per_policy": 3000,
+    "bias_test_has_power": true,
+    "mid_policy": "value_lr0.01_s2",
+    "mid_training": {
+      "mean_episode_length": 231.5,
+      "constant_baseline": 18.366,
+      "none": {
+        "variance_ratio_vs_none": 1.0
+      },
+      "constant": {
+        "variance_ratio_vs_none": 0.08764,
+        "bias_stat": 0.801,
+        "k_eff": 1.33,
+        "bias_z": -0.16
+      },
+      "learned_V": {
+        "variance_ratio_vs_none": 0.00063,
+        "bias_stat": 0.897,
+        "k_eff": 1.35,
+        "bias_z": -0.08
+      },
+      "standardization": {
+        "variance_ratio_vs_none": 0.00656,
+        "bias_stat": 1.282,
+        "k_eff": 1.35,
+        "bias_z": 0.23
+      },
+      "control_0.5G": {
+        "variance_ratio_vs_none": 0.25,
+        "bias_stat": 1.416,
+        "k_eff": 1.35,
+        "bias_z": 0.34
+      }
+    },
+    "untrained_policy": {
+      "mean_episode_length": 21.5,
+      "constant_baseline": 8.808,
+      "none": {
+        "variance_ratio_vs_none": 1.0
+      },
+      "constant": {
+        "variance_ratio_vs_none": 0.4118,
+        "bias_stat": 1.106,
+        "k_eff": 1.89,
+        "bias_z": 0.1
+      },
+      "learned_V": {
+        "variance_ratio_vs_none": 0.29097,
+        "bias_stat": 1.115,
+        "k_eff": 1.49,
+        "bias_z": 0.1
+      },
+      "standardization": {
+        "variance_ratio_vs_none": 0.0204,
+        "bias_stat": 105.21,
+        "k_eff": 2.09,
+        "bias_z": 106.41
+      },
+      "control_0.5G": {
+        "variance_ratio_vs_none": 0.25,
+        "bias_stat": 148.143,
+        "k_eff": 2.07,
+        "bias_z": 149.82
+      }
+    },
+    "note": "bias is judged on the untrained policy only; on the mid policy the true gradient is below the noise floor, so the control is not detectable there (bias_z shown for completeness)"
+  },
+  "V4_determinism": {
+    "pass": true,
+    "run": "part2_value_s3",
+    "greedy_replay_identical": true,
+    "sampled_same_torch_seed_identical": true,
+    "sampled_eval_mean_500": 490.0,
+    "greedy_eval_mean_100": 500.0
+  },
+  "V5_trace": {
+    "run": "value_lr0.01_s2",
+    "episode_return": 233.0,
+    "pole_fell": true,
+    "first_10_steps": [
+      {
+        "t": 0,
+        "state[x, x_dot, theta, theta_dot]": [
+          -0.019,
+          0.013,
+          0.011,
+          -0.037
+        ],
+        "pi(right|s)": 0.0,
+        "action": "left",
+        "reward": 1.0,
+        "G_t": 20.0,
+        "V(s_t)": 19.946,
+        "A_t=G_t-V": 0.054
+      },
+      {
+        "t": 1,
+        "state[x, x_dot, theta, theta_dot]": [
+          -0.019,
+          -0.182,
+          0.01,
+          0.259
+        ],
+        "pi(right|s)": 0.068,
+        "action": "left",
+        "reward": 1.0,
+        "G_t": 20.0,
+        "V(s_t)": 19.902,
+        "A_t=G_t-V": 0.098
+      },
+      {
+        "t": 2,
+        "state[x, x_dot, theta, theta_dot]": [
+          -0.023,
+          -0.377,
+          0.015,
+          0.555
+        ],
+        "pi(right|s)": 0.762,
+        "action": "right",
+        "reward": 1.0,
+        "G_t": 20.0,
+        "V(s_t)": 19.863,
+        "A_t=G_t-V": 0.137
+      },
+      {
+        "t": 3,
+        "state[x, x_dot, theta, theta_dot]": [
+          -0.03,
+          -0.182,
+          0.026,
+          0.267
+        ],
+        "pi(right|s)": 0.146,
+        "action": "left",
+        "reward": 1.0,
+        "G_t": 20.0,
+        "V(s_t)": 19.914,
+        "A_t=G_t-V": 0.085
+      },
+      {
+        "t": 4,
+        "state[x, x_dot, theta, theta_dot]": [
+          -0.034,
+          -0.378,
+          0.032,
+          0.568
+        ],
+        "pi(right|s)": 0.877,
+        "action": "right",
+        "reward": 1.0,
+        "G_t": 20.0,
+        "V(s_t)": 19.874,
+        "A_t=G_t-V": 0.125
+      },
+      {
+        "t": 5,
+        "state[x, x_dot, theta, theta_dot]": [
+          -0.042,
+          -0.183,
+          0.043,
+          0.285
+        ],
+        "pi(right|s)": 0.341,
+        "action": "right",
+        "reward": 1.0,
+        "G_t": 20.0,
+        "V(s_t)": 19.925,
+        "A_t=G_t-V": 0.075
+      },
+      {
+        "t": 6,
+        "state[x, x_dot, theta, theta_dot]": [
+          -0.045,
+          0.012,
+          0.049,
+          0.006
+        ],
+        "pi(right|s)": 0.008,
+        "action": "left",
+        "reward": 1.0,
+        "G_t": 20.0,
+        "V(s_t)": 19.97,
+        "A_t=G_t-V": 0.03
+      },
+      {
+        "t": 7,
+        "state[x, x_dot, theta, theta_dot]": [
+          -0.045,
+          -0.184,
+          0.049,
+          0.314
+        ],
+        "pi(right|s)": 0.566,
+        "action": "right",
+        "reward": 1.0,
+        "G_t": 20.0,
+        "V(s_t)": 19.924,
+        "A_t=G_t-V": 0.076
+      },
+      {
+        "t": 8,
+        "state[x, x_dot, theta, theta_dot]": [
+          -0.049,
+          0.01,
+          0.055,
+          0.037
+        ],
+        "pi(right|s)": 0.024,
+        "action": "left",
+        "reward": 1.0,
+        "G_t": 20.0,
+        "V(s_t)": 19.969,
+        "A_t=G_t-V": 0.031
+      },
+      {
+        "t": 9,
+        "state[x, x_dot, theta, theta_dot]": [
+          -0.048,
+          -0.186,
+          0.056,
+          0.347
+        ],
+        "pi(right|s)": 0.763,
+        "action": "right",
+        "reward": 1.0,
+        "G_t": 20.0,
+        "V(s_t)": 19.923,
+        "A_t=G_t-V": 0.077
+      }
+    ],
+    "last_5_steps": [
+      {
+        "t": 228,
+        "state[x, x_dot, theta, theta_dot]": [
+          2.332,
+          0.739,
+          0.022,
+          0.001
+        ],
+        "pi(right|s)": 0.548,
+        "action": "right",
+        "reward": 1.0,
+        "G_t": 4.524,
+        "V(s_t)": 5.116,
+        "A_t=G_t-V": -0.592
+      },
+      {
+        "t": 229,
+        "state[x, x_dot, theta, theta_dot]": [
+          2.347,
+          0.934,
+          0.022,
+          -0.284
+        ],
+        "pi(right|s)": 0.01,
+        "action": "left",
+        "reward": 1.0,
+        "G_t": 3.71,
+        "V(s_t)": 4.386,
+        "A_t=G_t-V": -0.676
+      },
+      {
+        "t": 230,
+        "state[x, x_dot, theta, theta_dot]": [
+          2.366,
+          0.739,
+          0.016,
+          0.015
+        ],
+        "pi(right|s)": 0.57,
+        "action": "right",
+        "reward": 1.0,
+        "G_t": 2.852,
+        "V(s_t)": 3.945,
+        "A_t=G_t-V": -1.092
+      },
+      {
+        "t": 231,
+        "state[x, x_dot, theta, theta_dot]": [
+          2.381,
+          0.933,
+          0.017,
+          -0.272
+        ],
+        "pi(right|s)": 0.011,
+        "action": "left",
+        "reward": 1.0,
+        "G_t": 1.95,
+        "V(s_t)": 3.21,
+        "A_t=G_t-V": -1.26
+      },
+      {
+        "t": 232,
+        "state[x, x_dot, theta, theta_dot]": [
+          2.399,
+          0.738,
+          0.011,
+          0.026
+        ],
+        "pi(right|s)": 0.575,
+        "action": "left",
+        "reward": 1.0,
+        "G_t": 1.0,
+        "V(s_t)": 2.766,
+        "A_t=G_t-V": -1.766
+      }
+    ]
+  },
+  "V7_time_limit_bias": {
+    "pass": true,
+    "run": "part2_value_s3",
+    "episodes_reaching_500": 20,
+    "no_bootstrap": {
+      "mean_A_t<440": 0.707,
+      "mean_A_t>=440": -4.837
+    },
+    "bootstrap": {
+      "mean_A_t<440": 0.745,
+      "mean_A_t>=440": 0.81
+    }
+  }
+}

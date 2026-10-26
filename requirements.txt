@@ -1,0 +1,5 @@
+torch==2.14.1
+gymnasium[atari]==1.4.0
+ale-py==0.12.1
+numpy
+matplotlib

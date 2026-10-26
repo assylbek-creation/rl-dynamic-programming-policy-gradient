@@ -1,0 +1,11 @@
+{
+  "baseline": "mean",
+  "seed": 2,
+  "lr": 0.01,
+  "first_episode_ma100_ge_475": null,
+  "final_ma100": 166.33,
+  "eval_mean": 393.63800048828125,
+  "eval_std": 75.52996063232422,
+  "eval_frac_500": 0.188,
+  "greedy_eval_mean_100eps": 436.1600036621094
+}

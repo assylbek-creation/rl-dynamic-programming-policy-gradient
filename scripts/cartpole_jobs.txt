@@ -1,0 +1,80 @@
+results/cartpole/main/part1_none_s0 --baseline none --lr 0.001 --lr-value 0.001 --episodes 5000 --seed 0
+results/cartpole/main/part2_value_s0 --baseline value --lr 0.001 --lr-value 0.001 --episodes 5000 --seed 0
+results/cartpole/main/part2_value_bootstrap_s0 --baseline value --bootstrap-truncation --lr 0.001 --lr-value 0.001 --episodes 5000 --seed 0
+results/cartpole/main/lab_none_s0 --baseline none --discount-from-start --lr 0.001 --lr-value 0.001 --episodes 5000 --seed 0
+results/cartpole/main/lab_value_s0 --baseline value --discount-from-start --lr 0.001 --lr-value 0.001 --episodes 5000 --seed 0
+results/cartpole/labformula_lr0.01/none_s0 --baseline none --discount-from-start --lr 0.01 --lr-value 0.01 --episodes 2000 --seed 0
+results/cartpole/labformula_lr0.01/value_s0 --baseline value --discount-from-start --lr 0.01 --lr-value 0.01 --episodes 2000 --seed 0
+results/cartpole/sweep/none_lr0.01_s0 --baseline none --lr 0.01 --lr-value 0.01 --episodes 2000 --seed 0
+results/cartpole/sweep/value_lr0.01_s0 --baseline value --lr 0.01 --lr-value 0.01 --episodes 2000 --seed 0
+results/cartpole/sweep/mean_lr0.01_s0 --baseline mean --lr 0.01 --lr-value 0.01 --episodes 2000 --seed 0
+results/cartpole/sweep/none_lr0.003_s0 --baseline none --lr 0.003 --lr-value 0.003 --episodes 2000 --seed 0
+results/cartpole/sweep/value_lr0.003_s0 --baseline value --lr 0.003 --lr-value 0.003 --episodes 2000 --seed 0
+results/cartpole/sweep/mean_lr0.003_s0 --baseline mean --lr 0.003 --lr-value 0.003 --episodes 2000 --seed 0
+results/cartpole/sweep/none_lr0.001_s0 --baseline none --lr 0.001 --lr-value 0.001 --episodes 2000 --seed 0
+results/cartpole/sweep/value_lr0.001_s0 --baseline value --lr 0.001 --lr-value 0.001 --episodes 2000 --seed 0
+results/cartpole/sweep/mean_lr0.001_s0 --baseline mean --lr 0.001 --lr-value 0.001 --episodes 2000 --seed 0
+results/cartpole/main/part1_none_s1 --baseline none --lr 0.001 --lr-value 0.001 --episodes 5000 --seed 1
+results/cartpole/main/part2_value_s1 --baseline value --lr 0.001 --lr-value 0.001 --episodes 5000 --seed 1
+results/cartpole/main/part2_value_bootstrap_s1 --baseline value --bootstrap-truncation --lr 0.001 --lr-value 0.001 --episodes 5000 --seed 1
+results/cartpole/main/lab_none_s1 --baseline none --discount-from-start --lr 0.001 --lr-value 0.001 --episodes 5000 --seed 1
+results/cartpole/main/lab_value_s1 --baseline value --discount-from-start --lr 0.001 --lr-value 0.001 --episodes 5000 --seed 1
+results/cartpole/labformula_lr0.01/none_s1 --baseline none --discount-from-start --lr 0.01 --lr-value 0.01 --episodes 2000 --seed 1
+results/cartpole/labformula_lr0.01/value_s1 --baseline value --discount-from-start --lr 0.01 --lr-value 0.01 --episodes 2000 --seed 1
+results/cartpole/sweep/none_lr0.01_s1 --baseline none --lr 0.01 --lr-value 0.01 --episodes 2000 --seed 1
+results/cartpole/sweep/value_lr0.01_s1 --baseline value --lr 0.01 --lr-value 0.01 --episodes 2000 --seed 1
+results/cartpole/sweep/mean_lr0.01_s1 --baseline mean --lr 0.01 --lr-value 0.01 --episodes 2000 --seed 1
+results/cartpole/sweep/none_lr0.003_s1 --baseline none --lr 0.003 --lr-value 0.003 --episodes 2000 --seed 1
+results/cartpole/sweep/value_lr0.003_s1 --baseline value --lr 0.003 --lr-value 0.003 --episodes 2000 --seed 1
+results/cartpole/sweep/mean_lr0.003_s1 --baseline mean --lr 0.003 --lr-value 0.003 --episodes 2000 --seed 1
+results/cartpole/sweep/none_lr0.001_s1 --baseline none --lr 0.001 --lr-value 0.001 --episodes 2000 --seed 1
+results/cartpole/sweep/value_lr0.001_s1 --baseline value --lr 0.001 --lr-value 0.001 --episodes 2000 --seed 1
+results/cartpole/sweep/mean_lr0.001_s1 --baseline mean --lr 0.001 --lr-value 0.001 --episodes 2000 --seed 1
+results/cartpole/main/part1_none_s2 --baseline none --lr 0.001 --lr-value 0.001 --episodes 5000 --seed 2
+results/cartpole/main/part2_value_s2 --baseline value --lr 0.001 --lr-value 0.001 --episodes 5000 --seed 2
+results/cartpole/main/part2_value_bootstrap_s2 --baseline value --bootstrap-truncation --lr 0.001 --lr-value 0.001 --episodes 5000 --seed 2
+results/cartpole/main/lab_none_s2 --baseline none --discount-from-start --lr 0.001 --lr-value 0.001 --episodes 5000 --seed 2
+results/cartpole/main/lab_value_s2 --baseline value --discount-from-start --lr 0.001 --lr-value 0.001 --episodes 5000 --seed 2
+results/cartpole/labformula_lr0.01/none_s2 --baseline none --discount-from-start --lr 0.01 --lr-value 0.01 --episodes 2000 --seed 2
+results/cartpole/labformula_lr0.01/value_s2 --baseline value --discount-from-start --lr 0.01 --lr-value 0.01 --episodes 2000 --seed 2
+results/cartpole/sweep/none_lr0.01_s2 --baseline none --lr 0.01 --lr-value 0.01 --episodes 2000 --seed 2
+results/cartpole/sweep/value_lr0.01_s2 --baseline value --lr 0.01 --lr-value 0.01 --episodes 2000 --seed 2
+results/cartpole/sweep/mean_lr0.01_s2 --baseline mean --lr 0.01 --lr-value 0.01 --episodes 2000 --seed 2
+results/cartpole/sweep/none_lr0.003_s2 --baseline none --lr 0.003 --lr-value 0.003 --episodes 2000 --seed 2
+results/cartpole/sweep/value_lr0.003_s2 --baseline value --lr 0.003 --lr-value 0.003 --episodes 2000 --seed 2
+results/cartpole/sweep/mean_lr0.003_s2 --baseline mean --lr 0.003 --lr-value 0.003 --episodes 2000 --seed 2
+results/cartpole/sweep/none_lr0.001_s2 --baseline none --lr 0.001 --lr-value 0.001 --episodes 2000 --seed 2
+results/cartpole/sweep/value_lr0.001_s2 --baseline value --lr 0.001 --lr-value 0.001 --episodes 2000 --seed 2
+results/cartpole/sweep/mean_lr0.001_s2 --baseline mean --lr 0.001 --lr-value 0.001 --episodes 2000 --seed 2
+results/cartpole/main/part1_none_s3 --baseline none --lr 0.001 --lr-value 0.001 --episodes 5000 --seed 3
+results/cartpole/main/part2_value_s3 --baseline value --lr 0.001 --lr-value 0.001 --episodes 5000 --seed 3
+results/cartpole/main/part2_value_bootstrap_s3 --baseline value --bootstrap-truncation --lr 0.001 --lr-value 0.001 --episodes 5000 --seed 3
+results/cartpole/main/lab_none_s3 --baseline none --discount-from-start --lr 0.001 --lr-value 0.001 --episodes 5000 --seed 3
+results/cartpole/main/lab_value_s3 --baseline value --discount-from-start --lr 0.001 --lr-value 0.001 --episodes 5000 --seed 3
+results/cartpole/labformula_lr0.01/none_s3 --baseline none --discount-from-start --lr 0.01 --lr-value 0.01 --episodes 2000 --seed 3
+results/cartpole/labformula_lr0.01/value_s3 --baseline value --discount-from-start --lr 0.01 --lr-value 0.01 --episodes 2000 --seed 3
+results/cartpole/sweep/none_lr0.01_s3 --baseline none --lr 0.01 --lr-value 0.01 --episodes 2000 --seed 3
+results/cartpole/sweep/value_lr0.01_s3 --baseline value --lr 0.01 --lr-value 0.01 --episodes 2000 --seed 3
+results/cartpole/sweep/mean_lr0.01_s3 --baseline mean --lr 0.01 --lr-value 0.01 --episodes 2000 --seed 3
+results/cartpole/sweep/none_lr0.003_s3 --baseline none --lr 0.003 --lr-value 0.003 --episodes 2000 --seed 3
+results/cartpole/sweep/value_lr0.003_s3 --baseline value --lr 0.003 --lr-value 0.003 --episodes 2000 --seed 3
+results/cartpole/sweep/mean_lr0.003_s3 --baseline mean --lr 0.003 --lr-value 0.003 --episodes 2000 --seed 3
+results/cartpole/sweep/none_lr0.001_s3 --baseline none --lr 0.001 --lr-value 0.001 --episodes 2000 --seed 3
+results/cartpole/sweep/value_lr0.001_s3 --baseline value --lr 0.001 --lr-value 0.001 --episodes 2000 --seed 3
+results/cartpole/sweep/mean_lr0.001_s3 --baseline mean --lr 0.001 --lr-value 0.001 --episodes 2000 --seed 3
+results/cartpole/main/part1_none_s4 --baseline none --lr 0.001 --lr-value 0.001 --episodes 5000 --seed 4
+results/cartpole/main/part2_value_s4 --baseline value --lr 0.001 --lr-value 0.001 --episodes 5000 --seed 4
+results/cartpole/main/part2_value_bootstrap_s4 --baseline value --bootstrap-truncation --lr 0.001 --lr-value 0.001 --episodes 5000 --seed 4
+results/cartpole/main/lab_none_s4 --baseline none --discount-from-start --lr 0.001 --lr-value 0.001 --episodes 5000 --seed 4
+results/cartpole/main/lab_value_s4 --baseline value --discount-from-start --lr 0.001 --lr-value 0.001 --episodes 5000 --seed 4
+results/cartpole/labformula_lr0.01/none_s4 --baseline none --discount-from-start --lr 0.01 --lr-value 0.01 --episodes 2000 --seed 4
+results/cartpole/labformula_lr0.01/value_s4 --baseline value --discount-from-start --lr 0.01 --lr-value 0.01 --episodes 2000 --seed 4
+results/cartpole/sweep/none_lr0.01_s4 --baseline none --lr 0.01 --lr-value 0.01 --episodes 2000 --seed 4
+results/cartpole/sweep/value_lr0.01_s4 --baseline value --lr 0.01 --lr-value 0.01 --episodes 2000 --seed 4
+results/cartpole/sweep/mean_lr0.01_s4 --baseline mean --lr 0.01 --lr-value 0.01 --episodes 2000 --seed 4
+results/cartpole/sweep/none_lr0.003_s4 --baseline none --lr 0.003 --lr-value 0.003 --episodes 2000 --seed 4
+results/cartpole/sweep/value_lr0.003_s4 --baseline value --lr 0.003 --lr-value 0.003 --episodes 2000 --seed 4
+results/cartpole/sweep/mean_lr0.003_s4 --baseline mean --lr 0.003 --lr-value 0.003 --episodes 2000 --seed 4
+results/cartpole/sweep/none_lr0.001_s4 --baseline none --lr 0.001 --lr-value 0.001 --episodes 2000 --seed 4
+results/cartpole/sweep/value_lr0.001_s4 --baseline value --lr 0.001 --lr-value 0.001 --episodes 2000 --seed 4
+results/cartpole/sweep/mean_lr0.001_s4 --baseline mean --lr 0.001 --lr-value 0.001 --episodes 2000 --seed 4
