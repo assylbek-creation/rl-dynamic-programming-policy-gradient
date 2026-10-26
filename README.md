@@ -16,7 +16,7 @@ process, not by the GPU (`scripts/bench_pong_throughput.py` measures the rollout
 
 ```bash
 python shuttle/run_shuttle.py   # solves the MDP, plots -> results/shuttle/{a,b,c}_*.png   (~1 s)
-python shuttle/validate.py      # validation experiments T1–T13 -> results/shuttle/validation.json (~2 s)
+python shuttle/validate.py      # validation experiments T1–T14 -> results/shuttle/validation.json (~1 min)
 ```
 
 ## 2. Policy gradient on CartPole-v1 (Part 1: no baseline, Part 2: learned V(s) baseline)
