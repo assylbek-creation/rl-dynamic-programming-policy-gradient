@@ -1,0 +1,268 @@
+{
+  "T1_agreement": {
+    "pass": true,
+    "max_diff_enum_vs_pi": "4.94e-09",
+    "theory_bound": "2.78e-08",
+    "max_diff_vi_vs_pi": "4.94e-09",
+    "thresholds": [
+      13,
+      13,
+      13
+    ]
+  },
+  "T2_bellman_fixed_point": {
+    "pass": true,
+    "bellman_residual": "4.55e-13",
+    "enum_from_VT_eq_Vstar_diff": "9.09e-13"
+  },
+  "T3_policy_iteration_monotone": {
+    "pass": true,
+    "iterations": 6,
+    "max_increase_per_iteration": [
+      "0.0e+00",
+      "-1.6e+02",
+      "-1.1e+02",
+      "-7.9e+01",
+      "-2.5e+00"
+    ],
+    "V0_per_iteration": [
+      2203.91,
+      1330.47,
+      890.79,
+      748.61,
+      581.58,
+      576.67
+    ]
+  },
+  "T4_monte_carlo": {
+    "pass": true,
+    "per_state": {
+      "0": {
+        "V*": 576.67,
+        "MC_mean": 576.78,
+        "CI95": 0.43,
+        "z": 0.49
+      },
+      "12": {
+        "V*": 672.89,
+        "MC_mean": 673.15,
+        "CI95": 0.42,
+        "z": 1.2
+      },
+      "13": {
+        "V*": 676.67,
+        "MC_mean": 676.48,
+        "CI95": 0.43,
+        "z": -0.85
+      },
+      "50": {
+        "V*": 1001.53,
+        "MC_mean": 1001.5,
+        "CI95": 0.43,
+        "z": -0.11
+      },
+      "150": {
+        "V*": 2665.04,
+        "MC_mean": 2664.73,
+        "CI95": 0.82,
+        "z": -0.73
+      },
+      "200": {
+        "V*": 3821.59,
+        "MC_mean": 3822.37,
+        "CI95": 1.04,
+        "z": 1.47
+      }
+    },
+    "MC_cost_threshold25_from_0": 860.28,
+    "exact_threshold25": 860.42
+  },
+  "T5_deterministic_arrivals": {
+    "pass": true,
+    "threshold": 13,
+    "simulated_V0": 569.753019,
+    "linear_solve_V0": 569.753019,
+    "first_states": [
+      0,
+      3,
+      6,
+      9,
+      12,
+      15,
+      3,
+      6,
+      9,
+      12,
+      15,
+      3
+    ],
+    "first_actions": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0
+    ]
+  },
+  "T6_limit_cases": {
+    "pass": true,
+    "thresholds": {
+      "c_f=0": 1,
+      "c_f=1e7": null,
+      "c_h=0": null,
+      "gamma=0": null
+    },
+    "max_V_when_c_h_0": 0.0,
+    "expected": "c_f=0 -> 1, others -> never (None)"
+  },
+  "T7_monotonicity": {
+    "pass": true,
+    "threshold_nondecreasing_in_c_f": true,
+    "threshold_nonincreasing_in_c_h": true,
+    "V_nondecreasing_in_s": true,
+    "policy_is_threshold": true
+  },
+  "T8_state_cap": {
+    "pass": true,
+    "max_diff_V_on_s_le_100": "2.27e-13",
+    "threshold_smax400": 13
+  },
+  "T9_value_iteration_start": {
+    "pass": true,
+    "max_diff_to_Vstar": "4.94e-09",
+    "iterations": {
+      "zeros": 500,
+      "constant_1e5": 598,
+      "random": 533
+    }
+  },
+  "T10_horizon_effect": {
+    "pass": true,
+    "threshold_at_t0_by_T": {
+      "1": null,
+      "2": null,
+      "3": null,
+      "4": 14,
+      "5": 12,
+      "10": 13,
+      "20": 13,
+      "50": 13,
+      "100": 13,
+      "500": 13
+    },
+    "note": "T=1: dispatching never pays in the last period (c_f=100 > c_h*K=30)"
+  },
+  "enumeration_threshold_last_epochs": {
+    "488": 13,
+    "489": 13,
+    "490": 13,
+    "491": 13,
+    "492": 13,
+    "493": 13,
+    "494": 13,
+    "495": 12,
+    "496": 14,
+    "497": null,
+    "498": null,
+    "499": null
+  },
+  "T11_trace_first_10_steps": [
+    {
+      "t": 0,
+      "s": 0,
+      "V*(s)": 576.67,
+      "action": 0,
+      "cost": 0.0,
+      "arrivals": 5,
+      "next_s": 5
+    },
+    {
+      "t": 1,
+      "s": 5,
+      "V*(s)": 625.44,
+      "action": 0,
+      "cost": 10.0,
+      "arrivals": 4,
+      "next_s": 9
+    },
+    {
+      "t": 2,
+      "s": 9,
+      "V*(s)": 654.98,
+      "action": 0,
+      "cost": 18.0,
+      "arrivals": 4,
+      "next_s": 13
+    },
+    {
+      "t": 3,
+      "s": 13,
+      "V*(s)": 676.67,
+      "action": 1,
+      "cost": 100.0,
+      "arrivals": 2,
+      "next_s": 2
+    },
+    {
+      "t": 4,
+      "s": 2,
+      "V*(s)": 597.77,
+      "action": 0,
+      "cost": 4.0,
+      "arrivals": 1,
+      "next_s": 3
+    },
+    {
+      "t": 5,
+      "s": 3,
+      "V*(s)": 607.61,
+      "action": 0,
+      "cost": 6.0,
+      "arrivals": 4,
+      "next_s": 7
+    },
+    {
+      "t": 6,
+      "s": 7,
+      "V*(s)": 641.57,
+      "action": 0,
+      "cost": 14.0,
+      "arrivals": 5,
+      "next_s": 12
+    },
+    {
+      "t": 7,
+      "s": 12,
+      "V*(s)": 672.89,
+      "action": 0,
+      "cost": 24.0,
+      "arrivals": 1,
+      "next_s": 13
+    },
+    {
+      "t": 8,
+      "s": 13,
+      "V*(s)": 676.67,
+      "action": 1,
+      "cost": 100.0,
+      "arrivals": 4,
+      "next_s": 4
+    },
+    {
+      "t": 9,
+      "s": 4,
+      "V*(s)": 616.85,
+      "action": 0,
+      "cost": 8.0,
+      "arrivals": 5,
+      "next_s": 9
+    }
+  ]
+}

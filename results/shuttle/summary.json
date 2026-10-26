@@ -1,0 +1,24 @@
+{
+  "threshold_enumeration_t0": 13,
+  "threshold_value_iteration": 13,
+  "threshold_policy_iteration": 13,
+  "value_iteration_iterations": 410,
+  "policy_iteration_iterations": 6,
+  "max_abs_diff_enum_vs_vi": 4.946073204337154e-07,
+  "max_abs_diff_vi_vs_pi": 4.99547240906395e-07,
+  "V_star_at": {
+    "0": 576.67,
+    "5": 625.44,
+    "10": 660.123,
+    "13": 676.67,
+    "15": 676.67,
+    "50": 1001.528,
+    "100": 1709.043,
+    "200": 3821.586
+  },
+  "runtime_s": {
+    "enumeration": 0.01,
+    "value_iteration": 0.008,
+    "policy_iteration": 0.001
+  }
+}
