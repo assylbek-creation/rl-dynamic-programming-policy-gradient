@@ -43,6 +43,7 @@ def main():
     out = args.out or os.path.dirname(args.ckpt)
     os.makedirs(out, exist_ok=True)
     torch.set_num_threads(4)
+    torch.manual_seed(args.seed)  # sampled actions reproducible run to run
 
     venv = make_vec_env(args.n_envs)
     returns, lengths, r = [], [], 0
@@ -57,6 +58,7 @@ def main():
 
     returns = np.array(returns)
     np.save(os.path.join(out, f"eval_{tag}.npy"), returns)
+    np.save(os.path.join(out, f"eval_{tag}_len.npy"), np.array(lengths))  # to spot games cut by the ALE frame cap
     summary = {"tag": tag, "episodes": len(returns), "mean": float(returns.mean()), "std": float(returns.std()),
                "min": float(returns.min()), "max": float(returns.max()), "mean_length": float(np.mean(lengths))}
     with open(os.path.join(out, f"eval_{tag}.json"), "w") as f:

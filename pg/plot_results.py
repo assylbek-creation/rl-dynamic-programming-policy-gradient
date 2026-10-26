@@ -39,6 +39,8 @@ def make_plots(run, title=""):
     plt.close(fig)
 
     for f in glob.glob(os.path.join(run, "eval_*.npy")):
+        if f.endswith("_len.npy"):  # episode lengths, not rewards
+            continue
         tag = os.path.basename(f)[5:-4]
         r = np.load(f)
         fig, ax = plt.subplots(figsize=(7, 4.5))
