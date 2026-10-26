@@ -1,0 +1,891 @@
+\documentclass[11pt]{article}
+
+% ---------------------------------------------------------------- packages
+\usepackage[a4paper,margin=2.3cm,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage[table]{xcolor}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{float}
+\usepackage{enumitem}
+\usepackage{listings}
+\usepackage{fancyhdr}
+\usepackage{microtype}
+\usepackage[hidelinks=false,colorlinks=true,linkcolor=blue!60!black,urlcolor=blue!70!black,citecolor=blue!60!black]{hyperref}
+\usepackage[nameinlink,capitalise]{cleveref}
+
+\graphicspath{{../results/shuttle/}{../results/cartpole/tests/}{../results/cartpole/main/}}
+
+\captionsetup{font=small,labelfont=bf}
+\setlist{itemsep=2pt,topsep=3pt}
+\setlength{\parskip}{3pt}
+\renewcommand{\arraystretch}{1.12}
+\setlength{\emergencystretch}{3em}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+\lstset{basicstyle=\footnotesize\ttfamily,breaklines=true,columns=fullflexible,
+        frame=single,rulecolor=\color{gray!50},backgroundcolor=\color{gray!6},
+        xleftmargin=4pt,xrightmargin=4pt,aboveskip=4pt,belowskip=4pt,keepspaces=true}
+
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\small MLDS 490 -- Assignment 1}
+\rhead{\small Asylbek Oteubayev}
+\cfoot{\thepage}
+
+% ---------------------------------------------------------------- notation
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\cf}{c_f}
+\newcommand{\ch}{c_h}
+\newcommand{\Vs}{V^{*}}
+\newcommand{\todo}[1]{\textcolor{red}{\textbf{[TODO: #1]}}}
+\newcommand{\pending}{\par\noindent\fcolorbox{red}{red!6}{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule}{\centering\textcolor{red}{\textbf{PONG RESULTS PENDING}}}}\par}
+\newcommand{\repo}{\href{https://github.com/assylbek-creation/advanced_alg}{\texttt{https://github.com/assylbek-creation/advanced\_alg}}}
+
+\begin{document}
+
+% ================================================================ title
+\begin{titlepage}
+\centering
+\vspace*{1.2cm}
+{\LARGE\bfseries Assignment 1\par}
+\vspace{0.3cm}
+{\Large Value/Policy Iteration and Policy Gradient\par}
+\vspace{0.5cm}
+{\large MLDS 490 -- Advanced Algorithms for AI\par}
+\vspace{0.8cm}
+{\large Asylbek Oteubayev\par}
+\vspace{1.0cm}
+
+\fcolorbox{blue!50!black}{blue!4}{\parbox{0.92\linewidth}{\centering\vspace{6pt}
+{\large\bfseries Source code}\\[6pt]
+\begin{tabular}{rl}
+GitHub username: & \texttt{assylbek-creation}\\
+Repository:      & \texttt{advanced\_alg}\\
+Link:            & \repo
+\end{tabular}\vspace{6pt}}}
+
+\vspace{1.0cm}
+\begin{minipage}{0.92\linewidth}
+\small
+\textbf{Summary.}
+The shuttle-dispatching MDP is solved by enumeration ($T=500$), value iteration and policy
+iteration; all three give the threshold policy ``dispatch iff $s\ge 13$'' with
+$\Vs(0)=576.67$ and agree to $5\times10^{-9}$ (all 12 pass/fail validation tests pass).
+REINFORCE on CartPole-v1 (5 seeds, 5000 episodes, Adam lr $10^{-3}$) reaches a mean
+500-episode evaluation reward of $340.9$ without a baseline (Part~1) and $439.8$ with a
+learned state-value baseline (Part~2), averaged over seeds; the headline runs (median seed of each
+part) score $406.7\pm111.9$ and $490.0\pm36.6$. The Pong-v5 runs are described in
+\cref{sec:pong}; their results are pending.
+\end{minipage}
+
+\vspace{0.8cm}
+\begin{minipage}{0.92\linewidth}
+\small
+\textbf{Where to find what} (assignment item $\rightarrow$ location)\\[3pt]
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+GitHub username, repository, link & this page \\
+How to run the code & \cref{sec:run} \\
+Shuttle: MDP model and assumptions & \cref{sec:mdp} \\
+Shuttle plots (a) enumeration, (b) value iteration, (c) policy iteration & \cref{fig:a,fig:b,fig:c} \\
+Shuttle edge cases / validation tests & \cref{sec:shuttle-edge}, \cref{sec:shuttle-tests} (\cref{tab:shuttle-tests}) \\
+CartPole algorithm, hyperparameters, Part 2 baseline & \cref{sec:pg-alg,sec:pg-baseline,sec:pg-hp} \\
+CartPole Part 1 plots (training curve, histogram) & \cref{fig:p1} \\
+CartPole Part 2 plots (training curve, histogram) & \cref{fig:p2} \\
+CartPole all seeds (no cherry-picking) & \cref{tab:seeds}, \cref{fig:allseeds,fig:p1p2} \\
+CartPole edge cases / validation tests V1--V8 & \cref{sec:cp-edge}, \cref{sec:cp-tests} (\cref{tab:cp-tests}) \\
+Pong-v5 (method; results pending) & \cref{sec:pong} \\
+Additional 3 months & \cref{sec:future} \\
+\bottomrule
+\end{tabularx}
+\end{minipage}
+\vfill
+{\small October 26, 2026\par}
+\end{titlepage}
+\setcounter{page}{2}
+
+\tableofcontents
+\clearpage
+
+% ================================================================ run
+\section{How to run the code}\label{sec:run}
+
+All commands are run from the repository root (Python 3.12, CPU only).
+\begin{lstlisting}
+python3 -m venv env && source env/bin/activate
+pip install -r requirements.txt        # torch, gymnasium[atari], ale-py, numpy, matplotlib
+\end{lstlisting}
+
+\noindent\textbf{Shuttle (\cref{sec:shuttle}).} Solving takes about 1\,s, the validation tests about 2\,s:
+\begin{lstlisting}
+python shuttle/run_shuttle.py   # solve the MDP, plots -> results/shuttle/{a,b,c}_*.png  (~1 s)
+python shuttle/validate.py      # validation tests T1-T13 -> results/shuttle/validation.json (~2 s)
+\end{lstlisting}
+
+\paragraph{CartPole (\cref{sec:cartpole}).} One run trains, evaluates the final policy on 500
+episodes and writes the plots into the output folder:
+\begin{lstlisting}
+python pg/cartpole.py --baseline none  --lr 0.001 --episodes 5000 --seed 1 --out results/cartpole/main/part1_none_s1
+python pg/cartpole.py --baseline value --lr 0.001 --lr-value 0.001 --episodes 5000 --seed 3 --out results/cartpole/main/part2_value_s3
+\end{lstlisting}
+All 80 runs used in this report (lr sweep, main runs, ablations; about 8 minutes with 10
+parallel processes) are listed in \path{scripts/cartpole_jobs.txt}; the validation tests V1--V8
+read those runs:
+\begin{lstlisting}
+xargs -P 10 -L 1 sh -c 'out=$0; python pg/cartpole.py "$@" --out $out' < scripts/cartpole_jobs.txt
+python pg/cartpole_tests.py     # validation V1-V8 -> results/cartpole/tests/  (~3 min)
+\end{lstlisting}
+Useful flags: \texttt{--baseline \{none,value,mean\}}, \texttt{--discount-from-start}
+($\gamma^t$ weighting, the exact lab pseudo-loss), \texttt{--bootstrap-truncation} (value baseline
+only: bootstrap $V(s_T)$ at the 500-step limit).
+
+\noindent\textbf{Pong (\cref{sec:pong}).} Pipeline checks, one training run per part, evaluation, plots, and the cluster sweep:
+\begin{lstlisting}
+python pg/check_pong.py         # preprocessing / action mapping / return checks (~10 s)
+python pg/pong.py --baseline none  --lr 1e-3 --seed 0 --out results/pong/none_lr1e-3_s0    # Part 1
+python pg/pong.py --baseline value --lr 1e-3 --seed 0 --out results/pong/value_lr1e-3_s0   # Part 2
+python pg/evaluate_pong.py --ckpt results/pong/value_lr1e-3_s0/last.pt --episodes 500
+python pg/plot_results.py --run results/pong/value_lr1e-3_s0 --title "Pong, value baseline"
+mkdir -p logs && sbatch slurm/pong_train.sh   # the 12-run sweep on Quest (Slurm array)
+\end{lstlisting}
+
+% ================================================================ shuttle
+\section{Value and Policy Iteration: shuttle dispatching}\label{sec:shuttle}
+
+\subsection{MDP formulation and assumptions}\label{sec:mdp}
+
+Parameters: capacity $K=15$, dispatch cost $\cf=100$, holding cost $\ch=2$ per waiting customer
+per period, arrivals $A_t\sim\mathrm{Unif}\{1,\dots,5\}$, queue cap $s_{\max}=200$, discount
+$\gamma=0.95$.
+
+\begin{itemize}
+\item \textbf{State} $s\in\{0,1,\dots,200\}$: number of customers waiting at the decision epoch.
+\item \textbf{Action} $a\in\{0,1\}$ ($1=$ dispatch). One shuttle, binary action, no travel time:
+      a dispatched shuttle is available again at the next epoch.
+\item \textbf{Timing.} The agent observes $s$ and decides \emph{before} this period's arrivals.
+      The shuttle leaves with $\min(s,K)$ customers; $\ch$ is charged on the customers still
+      waiting \emph{after} the dispatch (as the assignment states); then $A_t$ customers arrive.
+\item \textbf{Cost} $c(s,a)=\cf\,a+\ch\max(s-Ka,0)$. We \emph{minimize} expected discounted cost,
+      so every value function in this section is a cost-to-go (equivalently, reward $=-$cost; the
+      plots show the cost $V$, not $-V$).
+\item \textbf{Transitions} $s'=\min\bigl(\max(s-Ka,0)+A_t,\;200\bigr)$, with $A_t$ i.i.d.\ and
+      independent of state and action. Arrivals that would push the queue above 200 are turned
+      away at no cost (the assignment only says the station cannot exceed 200).
+\item \textbf{Finite horizon (a).} Decisions at $t=0,\dots,T-1$ ($T=500$ decisions), terminal
+      value $V_T\equiv0$, discounted with $\gamma=0.95$ (the same objective as (b), truncated).
+\item \textbf{Ties} between the two actions (within $10^{-9}$) are broken towards \emph{wait}.
+\end{itemize}
+Bellman equation: $V(s)=\min_{a\in\{0,1\}}\Bigl[c(s,a)+\gamma\sum_{A=1}^{5}\tfrac15\,
+V\bigl(\min(\max(s-Ka,0)+A,200)\bigr)\Bigr]$.
+
+\subsection{Methods}
+\begin{description}
+\item[Enumeration (backward induction).] $V_T=0$; for $t=T-1,\dots,0$:
+  $Q_t(s,a)=c(s,a)+\gamma\,\E[V_{t+1}(s')]$, $V_t=\min_a Q_t$, $\pi_t=\arg\min_a Q_t$.
+  This gives the exact optimal non-stationary policy $(\pi_0,\dots,\pi_{499})$ for $T=500$.
+\item[Value iteration.] Start from $V_0=0$ and apply the Bellman operator until
+  $\|V_{k+1}-V_k\|_\infty<\varepsilon(1-\gamma)/(2\gamma)$ with $\varepsilon=10^{-6}$
+  (Puterman's stopping rule, Thm.~6.3.1, which guarantees an $\varepsilon$-optimal greedy policy;
+  stricter than the lab's plain $\|V_{k+1}-V_k\|<\varepsilon$). It stops after \textbf{410}
+  iterations.
+\item[Policy iteration.] Start from ``never dispatch''; evaluate each policy exactly by solving
+  $(I-\gamma P_\pi)v=c_\pi$; improve greedily, keeping the current action when it is tied with the
+  best one (so the algorithm cannot cycle between equally good policies). It converges in
+  \textbf{6} iterations.
+\end{description}
+
+\subsection{Results}
+
+All three methods give the same policy, a \textbf{threshold policy: dispatch iff $s\ge13$}, and the
+same values: $\Vs(0)=576.67$ (\cref{tab:shuttle-values}). Runtimes are 0.010\,s (enumeration),
+0.008\,s (VI) and 0.003\,s (PI). The required plots are \cref{fig:a,fig:b,fig:c}.
+
+\begin{table}[H]
+\centering\small
+\caption{Optimal cost-to-go $\Vs(s)$ (policy iteration; identical for the other two methods to
+$5\times10^{-9}$, test T1).}\label{tab:shuttle-values}
+\begin{tabular}{lrrrrrrrr}
+\toprule
+$s$ & 0 & 5 & 10 & 13 & 15 & 50 & 100 & 200\\
+\midrule
+$\Vs(s)$ & 576.67 & 625.44 & 660.12 & 676.67 & 676.67 & 1001.53 & 1709.04 & 3821.59\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.78\linewidth]{a_enumeration_V0.png}
+\caption{\textbf{(a) Enumeration, $T=500$:} optimal expected discounted cost at $t=0$,
+$V_0(s)$, versus the number of customers waiting. Dashed line: dispatch threshold $s=13$ of
+$\pi_0$.}\label{fig:a}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.78\linewidth]{b_value_iteration_V.png}
+\caption{\textbf{(b) Value iteration ($T=\infty$, 410 iterations):} optimal cost-to-go $\Vs(s)$
+versus the number of customers waiting. Dashed line: threshold of the greedy policy ($s=13$).}
+\label{fig:b}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.78\linewidth]{c_policy_iteration_policy.png}
+\caption{\textbf{(c) Policy iteration (6 iterations):} optimal action $\pi^*(s)$ versus the
+number of customers waiting: wait for $s\le12$, dispatch for $s\ge13$.}\label{fig:c}
+\end{figure}
+
+\paragraph{Interpretation.}
+\begin{itemize}
+\item \textbf{(a) and (b) look identical, as expected:} the effect of the horizon on $V_0$ is
+  bounded by $\gamma^{500}\max|\Vs|$, and $\gamma^{500}\approx7\times10^{-12}$. The finite
+  horizon only matters in the last few epochs (\cref{fig:horizon}): the threshold of $\pi_t$ is
+  13 for all $t\le494$, then 12 at $t=495$, 14 at $t=496$, and ``never dispatch'' at
+  $t=497,498,499$ (with only a few periods left, the 100 dispatch cost is not recovered).
+\item $\Vs$ is flat on $13\le s\le15$ (\cref{fig:compare}): from any $s\le K$ a dispatch empties
+  the queue, so the cost of $s=13,14,15$ is the same $\cf+\gamma\E\,\Vs(A)$.
+\item The threshold is below $K$: waiting until the shuttle is full costs more in holding than it
+  saves in dispatches. For large $s$ the policy dispatches every period and $\Vs$ grows roughly
+  quadratically (the queue drains by at most $15-3=12$ per period on average).
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{compare_methods.png}
+\caption{Supporting: the three methods on $s\le40$. Left: $V_0$ (enumeration), $\Vs$ (VI) and
+$V^{\pi^*}$ (PI) coincide. Right: the three policies (offset vertically for visibility) switch at
+the same state.}\label{fig:compare}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.72\linewidth]{enumeration_threshold_vs_t.png}
+\caption{Supporting: dispatch threshold of the enumeration policy $\pi_t$ in the last 12 epochs
+of the $T=500$ horizon. The end-of-horizon effect is confined to $t\ge495$.}\label{fig:horizon}
+\end{figure}
+
+\subsection{Edge cases}\label{sec:shuttle-edge}
+
+\begin{enumerate}[label=E\arabic*.]
+\item \textbf{Queue cap $s=200$.} Arrivals above 200 are turned away at no cost; the transition
+  matrix rows are asserted to sum to one. Under $\pi^*$ the cap never binds: raising the cap to
+  400 leaves $V$ and $\pi^*$ unchanged on every $s\le200$ (max difference $4.55\times10^{-13}$,
+  threshold still 13; T8). ``Never dispatch'' is bounded because of discounting, \emph{not}
+  because of the cap: without a cap its cost from $s=0$ is $3\ch\gamma/(1-\gamma)^2=2280$, with the
+  cap $2203.91$ (the cap only trims the tail). $V_{\text{never}}(200)=\ch\cdot200/(1-\gamma)=8000$
+  is finite only because of the cap (without it, it would grow with $s$) (T12).
+\item \textbf{More customers than capacity ($s>K$).} The shuttle takes $\min(s,K)$; the rest stay
+  and are charged $\ch$. Checked by the deterministic-arrival cycle (T5) and the closed forms (T12).
+\item \textbf{Empty station ($s=0$).} Dispatching an empty shuttle is allowed but costs $\cf$. With
+  $\cf=0$ the two actions tie at $s=0$, so the threshold is 1 only because of the
+  wait tie-break (T6).
+\item \textbf{Ties and cycling.} Ties are broken towards ``wait'' with a $10^{-9}$ tolerance;
+  policy iteration keeps its current action on ties, so it cannot cycle. The threshold is not a
+  near-tie: $Q(\text{wait})-Q(\text{dispatch})=-3.78$ at $s=12$ and $+4.10$ at $s=13$ (T13).
+\item \textbf{Degenerate parameters.} $\cf$ huge or $\ch=0$: never dispatch ($V\equiv0$ when
+  $\ch=0$). $\gamma=0$: never dispatch, because the myopic cost $100+2(s-15)^+>2s$ for every $s$.
+  $T=1$: dispatching never pays in the last period ($\cf=100>\ch K=30$) (T6, T10, T12).
+\item \textbf{Finite-horizon end effect.} Handled by computing a separate $\pi_t$ for every epoch
+  (\cref{fig:horizon}); only $\pi_0$ is plotted in (a), as asked.
+\item \textbf{Cost-timing assumption.} The assignment says holding cost is incurred after
+  dispatch; the alternatives do not change the policy: charging holding cost after arrivals shifts
+  $V$ by exactly $\ch\E[A]/(1-\gamma)=120$ (threshold 13); charging on $s$ before the dispatch gives
+  threshold 13 with $V(0)=680.26$.
+\item \textbf{Value-iteration stopping and start.} Puterman's rule (above) instead of a plain
+  $\varepsilon$; VI reaches the same $\Vs$ from very different starting vectors (T9).
+\end{enumerate}
+
+\subsection{Validation tests}\label{sec:shuttle-tests}
+
+\textbf{How to run:} \texttt{python shuttle/validate.py} runs all tests T1--T13 in about 2 seconds,
+prints PASS/FAIL with the measured numbers, and writes \path{results/shuttle/validation.json}
+(one key per test) plus \cref{fig:sens,fig:horizon}. All 12 tests with a pass criterion pass (T11 is a trace). The tests use a tighter
+VI tolerance ($\varepsilon=10^{-8}$) than the production run ($\varepsilon=10^{-6}$, 410
+iterations), which is why T9 reports 500 iterations from $V=0$.
+
+\begin{small}
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}L{0.12\linewidth}L{0.31\linewidth}L{0.24\linewidth}L{0.27\linewidth}@{}}
+\caption{Shuttle validation tests (\texttt{shuttle/validate.py}). ``Theory'' is what must hold if the
+model and solvers are correct; ``Measured'' is copied from \texttt{validation.json}.}
+\label{tab:shuttle-tests}\\
+\toprule
+Test & What it does & Theory predicts & Measured \\
+\midrule
+\endfirsthead
+\toprule
+Test & What it does & Theory predicts & Measured \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+T1 agreement & Compare enumeration ($T=500$), VI, PI & $|V_0^T-\Vs|\le\gamma^T\max|\Vs|=2.78\times10^{-8}$; same policy & $4.94\times10^{-9}$ (enum vs PI and VI vs PI); thresholds 13/13/13 \\
+T2 Bellman & Residual $\|\mathcal{T}\Vs-\Vs\|_\infty$; enumeration started from $V_T=\Vs$ & fixed point: both $\approx0$ & residual $4.55\times10^{-13}$; $9.09\times10^{-13}$ \\
+T3 PI monotone & $V^{\pi_k}$ per PI iteration & never increases in any state & max increase per iteration $\le0$; $V(0)$: 2203.91, 1330.47, 890.79, 748.61, 581.58, 576.67 \\
+T4 Monte Carlo & Simulate $\pi^*$, 20\,000 paths $\times$ 400 steps from $s\in\{0,12,13,50,150,200\}$ & per-state $|z|<2.64$ (Bonferroni, 6 states); $\sum z^2\sim\chi^2_6$ & $|z|\le2.62$ (e.g.\ $s=0$: 576.46 vs 576.67, $z=-0.93$); $\chi^2_6=11.84$, $p=0.066$ \\
+& Simulate the suboptimal threshold-25 policy & costs more than $\Vs(0)$, MC = exact & 860.74 (MC) vs 860.42 (exact) $>576.67$ \\
+T5 deterministic & $A_t\equiv3$: no randomness, one trajectory & hand-derived cycle $0,3,6,9,12,15$ (dispatch at 15) gives $V(0)=\gamma\frac{6+12\gamma+18\gamma^2+24\gamma^3+100\gamma^4}{1-\gamma^5}$ & closed form, simulation and linear solve all $569.753019$; states $0,3,\dots,15,3,\dots$ \\
+T6 limits & $\cf=0$, $\cf=10^7$, $\ch=0$, $\gamma=0$ & threshold 1; never; never ($V\equiv0$); never & 1; never; never ($\max V=0$); never \\
+T7 monotone & PI on a $5\times8$ grid $\ch\in\{0.5,\dots,8\}$, $\cf\in\{0,\dots,800\}$ & threshold $\uparrow$ in $\cf$, $\downarrow$ in $\ch$; $\Vs$ non-decreasing in $s$; single switch & all true; threshold policy in all 40 cells, never above $K=15$ (\cref{fig:sens}) \\
+T8 cap & $s_{\max}=400$ vs 200 & cap never reached under $\pi^*$ & max diff $4.55\times10^{-13}$, threshold 13 \\
+T9 VI start & VI from $0$, $10^5$, random $U(-10^4,10^4)$ & same $\Vs$ (contraction) & max diff $4.94\times10^{-9}$; 500 / 598 / 530 iterations \\
+T10 horizon & Threshold of $\pi_0$ for $T=1,\dots,500$ & never for $T=1$; converges to 13 & $T{=}1,2,3$: never; $T{=}4$: 14; $T{=}5$: 12; $T\ge10$: 13 \\
+T11 trace & First 10 steps of $\pi^*$ from $s=0$ & waits while $s\le12$, dispatches at $s\ge13$ & \cref{tab:trace}: dispatch only at $t=6$ ($s=15$) \\
+T12 closed forms & Hand-derived values, independent of the solver & $V_{\text{never}}(200)=8000$; $V_{\text{always}}(s\le K)=2000$; $V_{T-1}(s)=\ch s$; $V_{\text{never}}(0)<2280$ & exact to $10^{-6}$; $V_{\text{never}}(0)=2203.91$ \\
+T13 robustness & $Q$-gap at the threshold; VI with $\varepsilon\in\{100,10,1,10^{-6}\}$ & threshold not a near-tie & gap $-3.78$ ($s=12$), $+4.10$ ($s=13$); threshold 13 even with $\varepsilon=100$ \\
+\end{longtable}
+\end{small}
+
+\paragraph{Notes on the tests.} T4 uses a single fixed random seed; the largest per-state $z$
+(2.62 at $s=50$) is close to the Bonferroni bound, but the pooled $\chi^2_6$ is not rejected, and
+a reviewer re-ran the test over 40 seeds and confirmed that the $z$-scores are centred on zero
+(unbiased). T12 and T5 are the strongest checks because their reference numbers are derived by hand,
+without the transition matrix used by the solvers.
+
+\begin{table}[H]
+\centering\small
+\caption{T11: first 10 steps of $\pi^*$ from $s=0$ (one sampled arrival sequence). Cost is
+$c(s,a)$; the queue grows by the arrivals until it reaches the threshold.}\label{tab:trace}
+\begin{tabular}{rrrrrrr}
+\toprule
+$t$ & $s$ & $\Vs(s)$ & action & cost & arrivals & next $s$\\
+\midrule
+0 & 0 & 576.67 & wait & 0 & 1 & 1\\
+1 & 1 & 587.44 & wait & 2 & 2 & 3\\
+2 & 3 & 607.61 & wait & 6 & 5 & 8\\
+3 & 8 & 648.86 & wait & 16 & 3 & 11\\
+4 & 11 & 666.17 & wait & 22 & 1 & 12\\
+5 & 12 & 672.89 & wait & 24 & 3 & 15\\
+6 & 15 & 676.67 & \textbf{dispatch} & 100 & 3 & 3\\
+7 & 3 & 607.61 & wait & 6 & 1 & 4\\
+8 & 4 & 616.85 & wait & 8 & 4 & 8\\
+9 & 8 & 648.86 & wait & 16 & 1 & 9\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.74\linewidth]{validation_threshold_sensitivity.png}
+\caption{T7: optimal threshold (policy iteration) for 40 cost combinations. The threshold rises
+with $\cf$, falls with $\ch$, never exceeds $K=15$, and the policy is a threshold policy in every
+cell (``never'' = never dispatch). The assignment's setting ($\cf=100$, $\ch=2$) gives 13.}
+\label{fig:sens}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.66\linewidth]{value_iteration_convergence.png}
+\caption{Value-iteration convergence (production run, $\varepsilon=10^{-6}$): after a short
+transient the sup-norm change decays geometrically at rate $\gamma=0.95$ (parallel to the
+$\gamma^k$ reference), as the contraction argument predicts.}\label{fig:vi}
+\end{figure}
+
+% ================================================================ cartpole
+\section{Policy Gradient Part 1 and Part 2: CartPole-v1}\label{sec:cartpole}
+
+\subsection{Algorithm}\label{sec:pg-alg}
+
+REINFORCE with a softmax policy $\pi_\theta(a|s)$, an MLP $4\to64\to2$ (ReLU). Each update uses
+\emph{one} episode $(s_0,a_0,r_0,\dots,s_{T-1},a_{T-1},r_{T-1})$ sampled with the current
+policy. The objective is the discounted return $J(\theta)=\E\bigl[\sum_t\gamma^t r_t\bigr]$ with
+$\gamma=0.95$. We minimize the pseudo-loss, summed over the steps of the episode,
+\[
+L(\theta)=-\sum_{t=0}^{T-1}\log\pi_\theta(a_t|s_t)\,\Psi_t,\qquad
+G_t=\sum_{k\ge t}\gamma^{k-t}r_k\quad\text{(reward-to-go)},
+\]
+with $\Psi_t=G_t$ in Part~1 and $\Psi_t=G_t-V_\phi(s_t)$ in Part~2 (\cref{sec:pg-baseline}),
+and take one Adam step on $\nabla_\theta L$.
+
+\paragraph{Deviation from the lab formula.} The lab pseudo-loss (Lab 4, slide 14) weights step
+$t$ by $\gamma^{t}G_t$, which is the exact gradient of $J$. We use $G_t$ \emph{without} the
+$\gamma^t$ factor (the common practical choice). This estimator is \emph{biased} with respect to
+$\nabla J$; test V1 confirms both facts on a toy problem with a closed-form objective (horizon 4,
+$\gamma=0.9$, 30\,000 sampled episodes, gradients produced by the training code): the lab formula
+matches $\nabla J$ to $0.4\%$, while reward-to-go differs from $\nabla J$ by $16.8\%$ (theory:
+ratio $H/\sum_t\gamma^t=1.163$, i.e.\ $16.3\%$) and matches its own predicted target to $0.4\%$.
+On this toy the bias is only a scalar factor (same direction), so V1 does not show that the
+direction is wrong in general -- only that the code computes exactly what theory predicts.
+
+Why we still drop $\gamma^t$: with $\gamma=0.95$, $\gamma^t<0.05$ for $t\gtrsim60$, so with the
+lab formula only the first $\sim$60 states of an episode carry gradient signal, while balancing
+for 500 steps requires correct actions everywhere. The ablation (same lr $10^{-3}$, 5000 episodes,
+5 seeds, \cref{tab:variants,fig:variants}) shows $\gamma^t$ weighting is clearly worse: without a
+baseline only 1/5 seeds ever reaches a moving average of 475 and the evaluation mean is 230.3
+(vs 340.9 for Part~1); with the value baseline the evaluation mean is 366.9 (vs 439.8 for
+Part~2). At lr $0.01$ with the value baseline the two are comparable (3/5 seeds evaluate
+$\ge475$ either way, \cref{tab:sweep}).
+
+\subsection{Part 2 baseline: learned state value $V_\phi(s)$}\label{sec:pg-baseline}
+
+We chose a \textbf{non-constant, state-dependent baseline $b(s_t)=V_\phi(s_t)$}, a separate MLP
+$4\to64\to1$ trained by regression on the returns:
+\begin{enumerate}
+\item sample an episode, compute $G_t$ and $V_\phi(s_t)$ with the \emph{pre-update} value net;
+\item advantages $A_t=G_t-V_\phi(s_t)$ with $V_\phi$ \emph{detached} (no policy gradient flows
+      into the baseline), one Adam step on the policy;
+\item then 3 Adam steps (lr = policy lr) on $\mathrm{MSE}(V_\phi(s_t),G_t)$ over the episode.
+\end{enumerate}
+Because $b$ depends only on the state, $\E[\nabla\log\pi(a_t|s_t)\,b(s_t)]=0$ and the estimator
+stays unbiased; it is fitted on the same episode only \emph{after} the advantages are computed.
+Measured (V2): bias $z=0.1$ (not detectable, while a positive control is detected with $z=150$);
+gradient variance reduced to $0.29\times$ (untrained policy) and $0.0006\times$ (mid-training
+policy) of the no-baseline variance.
+
+We also implemented per-episode \textbf{return standardization} (\texttt{--baseline mean}:
+$(G_t-\bar G)/\mathrm{std}(G)$). It is a heuristic, not a baseline: the mean and the $1/\mathrm{std}$
+rescaling depend on the sampled episode, and V2 shows it is demonstrably biased ($z=106$). It
+appears only in the learning-rate sweep, not as Part~2.
+
+\subsection{Hyperparameters}\label{sec:pg-hp}
+
+\begin{table}[H]
+\centering\small
+\caption{CartPole hyperparameters (identical for Part~1 and Part~2 except the baseline).}
+\label{tab:hp}
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+Discount & $\gamma=0.95$ (assignment) \\
+Policy / value networks & MLP $4\to64\to2$ / $4\to64\to1$, ReLU \\
+Optimizer & Adam, lr $10^{-3}$ (policy and value net); 3 value steps per episode \\
+Batch & one episode per policy update; loss summed over the steps \\
+Training & 5000 episodes, 5 seeds (0--4) per part \\
+Evaluation & final policy (no checkpoint selection), 500 episodes, stochastic sampling, evaluation
+seeds disjoint from training seeds; std = population std; greedy policy evaluated separately
+(100 episodes) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Learning rate: $10^{-3}$ instead of the default $0.01$.} The assignment allows a
+different lr if training is more stable. We swept lr $\in\{0.01,0.003,0.001\}\times$ baseline
+$\in\{$none, standardization, value$\}\times5$ seeds, 2000 episodes each (\cref{tab:sweep},
+\cref{fig:sweep}). At lr $0.01$ every variant has a seed that ends badly (worst-seed evaluation
+53.3 / 150.6 / 121.8). The clearest failure is Part~1, lr $0.01$, seed 0: the 100-episode moving
+average collapses to $\approx9.5$ for about 500 episodes (roughly episodes 750--1250, policy entropy
+$0.05$--$0.09$), i.e.\ a near-deterministic policy that drops the pole immediately; it then
+\emph{recovers} (moving average back to 500 by episode $\sim$1600) and ends at 143. The collapse is
+therefore not permanent, but it shows the mechanism: all CartPole returns are positive, so without
+a baseline every sampled action is reinforced, and large Adam steps push the policy towards
+determinism. With lr $10^{-3}$ the value baseline has the best evaluation mean (447.1) and best
+final moving average (453.9) of the sweep, and its worst seed (285.8) is far above the worst
+seed at lr 0.01 (121.8). Learning is slower at $10^{-3}$ (Part~1 reaches 475 in only 1/5 seeds within
+2000 episodes), so the main runs use 5000 episodes. The same lr is used for both parts so that the
+comparison isolates the effect of the baseline.
+
+\begin{table}[H]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\caption{V6 learning-rate $\times$ baseline sweep, 2000 episodes, 5 seeds per row
+(\texttt{tests.json}, \texttt{V6\_table}). ``Reached'': seeds whose 100-episode moving average
+ever reached 475; ``first ep.'': median first episode it did; ``final MA'': final moving average
+(mean over seeds); ``eval'': 500-episode evaluation mean of the final policy, mean over seeds and
+worst seed; ``$\ge475$'': seeds whose evaluation mean is $\ge475$. Random policy: 22.4.}
+\label{tab:sweep}
+\begin{tabular}{llrrrrrr}
+\toprule
+lr & baseline & reached & first ep. & final MA & eval mean & eval worst & eval $\ge475$\\
+\midrule
+0.01 & none & 3/5 & 970 & 257.2 & 270.2 & 53.3 & 2/5\\
+0.01 & standardization & 4/5 & 637 & 327.9 & 407.7 & 150.6 & 3/5\\
+0.01 & value & 3/5 & 491 & 348.4 & 370.6 & 121.8 & 3/5\\
+\midrule
+0.003 & none & 2/5 & 924 & 324.3 & 375.0 & 180.1 & 2/5\\
+0.003 & standardization & 5/5 & 809 & 390.5 & 338.4 & 123.2 & 2/5\\
+0.003 & value & 5/5 & 560 & 380.4 & 316.4 & 165.1 & 2/5\\
+\midrule
+0.001 & none & 1/5 & 1970 & 281.7 & 261.9 & 197.1 & 0/5\\
+0.001 & standardization & 4/5 & 1486 & 370.7 & 404.1 & 323.3 & 1/5\\
+0.001 & value & 5/5 & 1338 & \textbf{453.9} & \textbf{447.1} & 285.8 & 3/5\\
+\midrule
+0.01 & none, $\gamma^t$ (lab) & 1/5 & 1316 & 142.4 & 135.0 & 9.3 & 1/5\\
+0.01 & value, $\gamma^t$ (lab) & 4/5 & 656 & 248.0 & 353.2 & 9.4 & 3/5\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{sweep_learning_curves.png}
+\caption{V6 sweep: 100-episode moving average (mean $\pm$ std over 5 seeds) for each learning
+rate and baseline, 2000 episodes. Dotted line: random policy (22.4). At lr 0.01 the seed bands are
+widest; at lr $10^{-3}$ the learned $V(s)$ baseline (green) is highest and most consistent.}
+\label{fig:sweep}
+\end{figure}
+
+\subsection{Results: Part 1 (no baseline) and Part 2 (learned $V(s)$ baseline)}\label{sec:cp-results}
+
+\paragraph{Headline runs.} To avoid cherry-picking, the headline run is chosen by a pre-stated
+rule fixed in code: the headline run of each part is its \emph{median} seed by evaluation mean. This
+selects Part~1 seed 1 ($406.7\pm111.9$) and Part~2 seed 3 ($490.0\pm36.6$).
+\Cref{fig:p1,fig:p2} are the required plots for these runs; \cref{tab:seeds} and
+\cref{fig:allseeds} show every seed.
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}{\linewidth}\centering
+\includegraphics[width=0.70\linewidth]{part1_none_s1/training_curve.png}
+\caption{Episode reward vs training episode, with the 100-episode moving average.}
+\end{subfigure}\\[4pt]
+\begin{subfigure}{\linewidth}\centering
+\includegraphics[width=0.56\linewidth]{part1_none_s1/eval_hist_last.png}
+\caption{Histogram of 500 evaluation episodes of the final policy:
+\textbf{mean 406.68, std 111.85}; 46.6\% of the episodes reach 500.}
+\end{subfigure}
+\caption{\textbf{Part 1 (no baseline)}, CartPole-v1, lr $10^{-3}$, seed 1 (median seed).}
+\label{fig:p1}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}{\linewidth}\centering
+\includegraphics[width=0.70\linewidth]{part2_value_s3/training_curve.png}
+\caption{Episode reward vs training episode, with the 100-episode moving average.}
+\end{subfigure}\\[4pt]
+\begin{subfigure}{\linewidth}\centering
+\includegraphics[width=0.56\linewidth]{part2_value_s3/eval_hist_last.png}
+\caption{Histogram of 500 evaluation episodes of the final policy:
+\textbf{mean 489.96, std 36.62}; 89.8\% of the episodes reach 500.}
+\end{subfigure}
+\caption{\textbf{Part 2 (learned $V(s)$ baseline)}, CartPole-v1, lr $10^{-3}$, seed 3 (median
+seed).}\label{fig:p2}
+\end{figure}
+
+\begin{table}[H]
+\centering\small
+\caption{All seeds of the main runs (lr $10^{-3}$, 5000 episodes). Eval: 500 stochastic episodes
+of the final policy (mean $\pm$ std); ``=500'': fraction of evaluation episodes that reach the
+500-step limit; greedy: 100 episodes with $\arg\max$ actions; first MA$\ge$475: first episode at
+which the 100-episode moving average reached 475. $^\dagger$headline (median) seed.}
+\label{tab:seeds}
+\begin{tabular}{llrrrrr}
+\toprule
+Part & seed & eval mean $\pm$ std & $=500$ & greedy & final MA & first MA$\ge$475\\
+\midrule
+1 (none) & 0 & $497.5\pm21.1$ & 0.978 & 500.0 & 493.8 & 3611\\
+         & 1$^\dagger$ & $406.7\pm111.9$ & 0.466 & 500.0 & 442.1 & 2600\\
+         & 2 & $133.2\pm26.1$ & 0.000 & 146.4 & 151.1 & 3068\\
+         & 3 & $457.3\pm81.7$ & 0.678 & 500.0 & 479.4 & 4788\\
+         & 4 & $209.6\pm29.3$ & 0.000 & 222.3 & 184.3 & 1970\\
+\cmidrule{2-7}
+         & mean & 340.9 & & & 350.1 & \\
+\midrule
+2 (value) & 0 & $446.5\pm92.0$ & 0.644 & 489.0 & 412.5 & 1978\\
+          & 1 & $499.7\pm4.8$ & 0.994 & 500.0 & 500.0 & 1785\\
+          & 2 & $495.4\pm25.9$ & 0.940 & 500.0 & 497.6 & 1182\\
+          & 3$^\dagger$ & $490.0\pm36.6$ & 0.898 & 500.0 & 491.8 & 1024\\
+          & 4 & $267.4\pm86.1$ & 0.016 & 237.7 & 433.1 & 1338\\
+\cmidrule{2-7}
+          & mean & 439.8 & & & 467.0 & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{main_eval_hist_all_seeds.png}
+\caption{500-episode evaluation histograms of the final policy for \emph{every} seed. Top: Part~1
+(no baseline); bottom: Part~2 (learned $V(s)$). Titles give mean and std; the headline seeds are
+marked.}\label{fig:allseeds}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.74\linewidth]{main_part1_vs_part2.png}
+\caption{Part~1 vs Part~2: 100-episode moving average, mean $\pm$ std over 5 seeds. The value
+baseline learns faster (median first episode with MA$\ge$475: 1338 vs 3068) and stays higher.}
+\label{fig:p1p2}
+\end{figure}
+
+\paragraph{Discussion.}
+\begin{itemize}
+\item \textbf{The baseline helps.} Averaged over seeds, the evaluation mean rises from 340.9 to
+  439.8, the worst seed from 133.2 to 267.4, and the number of seeds evaluating $\ge475$ from 1/5
+  to 3/5; the final moving average rises from 350.1 to 467.0 (\cref{tab:variants}). This matches
+  the variance reduction measured directly in V2. With 5 seeds per part this is evidence, not a
+  formal significance test (see \cref{sec:future}).
+\item \textbf{``Reached 475 once'' is not final quality.} All 5 Part~1 seeds reached a moving
+  average of 475 at some point, but only 1/5 ends with an evaluation mean $\ge475$; seeds 2 and 4
+  end at 133.2 and 209.6. Vanilla REINFORCE oscillates (\cref{fig:p1}a), so we always report both
+  columns and evaluate the final policy instead of a selected checkpoint.
+\item \textbf{Remaining failures.} Part~2 seed 4 still ends at 267.4 although its moving average
+  had reached 475; the bootstrapped variant (\cref{sec:cp-edge}) brings 4/5 seeds to $\ge475$.
+\end{itemize}
+
+\begin{table}[H]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\caption{V8: all variants at lr $10^{-3}$, 5000 episodes, 5 seeds each (columns as in
+\cref{tab:sweep}). The lab-formula rows use $\gamma^t$ weighting (\texttt{--discount-from-start});
+the bootstrap row bootstraps $V(s_T)$ at the time limit.}\label{tab:variants}
+\begin{tabular}{lrrrrrr}
+\toprule
+variant & reached & first ep. & final MA & eval mean & eval worst & eval $\ge475$\\
+\midrule
+Part 1: no baseline & 5/5 & 3068 & 350.1 & 340.9 & 133.2 & 1/5\\
+Part 2: learned $V(s)$ & 5/5 & 1338 & 467.0 & 439.8 & 267.4 & 3/5\\
+Part 2 + bootstrap at time limit & 5/5 & 1066 & 461.4 & 440.5 & 206.7 & 4/5\\
+lab formula ($\gamma^t$), no baseline & 1/5 & 4197 & 234.4 & 230.3 & 126.9 & 0/5\\
+lab formula ($\gamma^t$), $V(s)$ baseline & 1/5 & 2961 & 337.6 & 366.9 & 292.1 & 0/5\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.74\linewidth]{main_all_variants.png}
+\caption{All variants of \cref{tab:variants}: 100-episode moving average, mean $\pm$ std over 5
+seeds. The $\gamma^t$-weighted lab formula (red, purple) learns markedly slower than reward-to-go.}
+\label{fig:variants}
+\end{figure}
+
+\subsection{Edge cases}\label{sec:cp-edge}
+
+\begin{enumerate}[label=C\arabic*.]
+\item \textbf{Time limit (truncation at 500) vs failure (termination).} In the Part~1/Part~2
+  headline runs truncation is treated like termination, so $G_t$ near $t=500$ is cut short
+  ($G_{499}=1$ although the pole is still up). For the headline Part~2 model the mean advantage
+  over the last 60 steps of 500-step episodes is $-4.84$ (vs $+0.71$ earlier), so the update
+  pushes down the last actions of a \emph{perfect} episode (time-limit bias, Pardo et al.\ 2018).
+  Bootstrapping $G_t\mathrel{+}=\gamma^{T-t}V(s_T)$ only when the episode was truncated fixes it
+  ($+0.81$; V7). We present it as an extra variant (\texttt{part2\_value\_bootstrap}, 4/5 seeds
+  evaluate $\ge475$), not as the headline, because it changes the return target beyond ``adding a
+  baseline''.
+\item \textbf{Return saturation.} $G_t\le1/(1-\gamma)=20$ and reaches $\approx20$ after about 60
+  steps (V5 trace: $G_t=20.0$ for the first 10 steps of a 233-step episode). From early states
+  the objective barely distinguishes a 100-step from a 500-step episode; this is a property of
+  $\gamma=0.95$, and it is why the policy can plateau below 500.
+\item \textbf{All rewards positive.} Without a baseline every sampled action is reinforced; at
+  large lr this drives the policy to near-determinism and the collapse described in
+  \cref{sec:pg-hp} (entropy $0.05$--$0.09$, moving average $\approx9.5$, later recovered). The
+  value baseline centres the advantages (V5: $|A_t|<0.14$ in the first steps).
+\item \textbf{Zero-variance returns.} Standardization divides by $\mathrm{std}(G)+10^{-8}$, so a
+  batch with identical returns gives finite advantages (checked in \texttt{check\_pong.py}).
+\item \textbf{Baseline leakage.} The advantages use the detached, pre-update $V_\phi$; the value
+  net is fitted after the policy step, so the baseline never depends on the action through the
+  policy gradient (V2 bias test).
+\item \textbf{Evaluation choices.} Final policy (no checkpoint selection), stochastic sampling,
+  500 episodes on seeds disjoint from training, population std. Greedy evaluation is reported
+  separately because it removes policy noise (Part~2 headline: greedy 500.0 vs sampled 490.0).
+\item \textbf{Seed sensitivity.} Results differ strongly between seeds (\cref{tab:seeds}), so all
+  claims are made on 5 seeds and the headline seed is chosen by a pre-stated median rule.
+\end{enumerate}
+
+\subsection{Validation tests}\label{sec:cp-tests}
+
+\textbf{How to run:} first produce the 80 runs (\cref{sec:run}), then
+\texttt{python pg/cartpole\_tests.py} (about 3 minutes) runs V1--V8, prints PASS/FAIL/INFO with
+the numbers, and writes \path{results/cartpole/tests/tests.json} and the figures in
+\path{results/cartpole/tests/}. V1, V2, V4 and V7 have pass criteria and pass; V3, V6 and V8 are
+reference measurements; V5 is a trace.
+
+\begin{small}
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}L{0.12\linewidth}L{0.31\linewidth}L{0.24\linewidth}L{0.27\linewidth}@{}}
+\caption{CartPole / policy-gradient validation tests (\texttt{pg/cartpole\_tests.py}); measured
+values from \texttt{tests.json}.}\label{tab:cp-tests}\\
+\toprule
+Test & What it does & Theory predicts & Measured \\
+\midrule
+\endfirsthead
+\toprule
+Test & What it does & Theory predicts & Measured \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+V1 estimator & Toy MDP with closed-form $J$ (horizon 4, one state, 2 actions, $\gamma=0.9$); 30\,000 episodes through the \emph{training} loss code, compared with autograd's exact gradients & lab formula $=\nabla J$; reward-to-go $=1.163\,\nabla J$ on this toy; a constant baseline keeps the mean and lowers the variance & lab: 0.41\% error; reward-to-go: 0.43\% from its target, 16.8\% from $\nabla J$; variance 7.27 $\to$ 1.09 with baseline \\
+V2 variance and bias & 3000 episodes per policy; per-episode gradients with no baseline, constant, learned $V$, standardization, and a positive control $0.5G$ & variance ratio $<1$ for baselines; bias $z<3$ for baselines; the control (halves the gradient) must be detected & \cref{tab:v2}: learned $V$ variance ratio 0.29 / 0.0006, bias $z=0.1$; control $z=150$; standardization $z=106$ (biased) \\
+V3 random & Uniform random policy, 500 episodes & ``no learning'' reference & $22.43\pm12.88$, max 125 \\
+V4 determinism & Greedy policy + fixed env seed replayed twice; sampled with the same torch seed twice; greedy vs sampled & identical replays; greedy $\ge$ sampled & identical (both); greedy 500.0 (100 ep.) vs sampled 490.0 (500 ep.) for the Part~2 headline \\
+V5 trace & First 10 and last 5 steps of one episode (state, $\pi(\text{right}|s)$, action, $r$, $G_t$, $V$, $A_t$) & $G_t\to20$ early; $G_t\to1$ at the end; $V$ tracks $G$ & \cref{tab:v5}: $G_t=20.0$, $V\approx19.9$, $|A_t|<0.14$; last step $G=1$, $A=-1.77$ \\
+V6 sweep & lr $\times$ baseline $\times$ 5 seeds, 2000 ep.; lab formula at lr 0.01 & lr 0.01 unstable; baseline helps & \cref{tab:sweep,fig:sweep} \\
+V7 time limit & 20 episodes reaching 500 with the Part~2 headline model; mean $A_t$ for $t<440$ and $t\ge440$, with/without bootstrap & without bootstrap $A_t\ll0$ at the end; bootstrap removes it & no bootstrap: $+0.71$ / $-4.84$; bootstrap: $+0.75$ / $+0.81$ \\
+V8 main runs & lr $10^{-3}$, 5000 ep., 5 seeds; 5 variants; median-seed headline rule & baseline improves final quality & \cref{tab:seeds,tab:variants}, \cref{fig:allseeds,fig:p1p2,fig:variants} \\
+\end{longtable}
+\end{small}
+
+\begin{table}[H]
+\centering\small
+\caption{V2: total gradient variance relative to no baseline, and bias $z$-statistic (paired
+difference to the no-baseline gradient). The bias test is judged on the untrained policy, where
+the true gradient is large enough for the positive control to be detected; on the mid-training
+policy (\texttt{value\_lr0.01\_s2}, mean length 231.5) the true gradient is below the noise floor.}
+\label{tab:v2}
+\begin{tabular}{lrrrr}
+\toprule
+& \multicolumn{2}{c}{variance ratio vs none} & \multicolumn{2}{c}{bias $z$}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+estimator & untrained & mid-training & untrained & mid-training\\
+\midrule
+constant baseline & 0.412 & 0.088 & 0.10 & $-0.16$\\
+learned $V(s)$ (Part~2) & 0.291 & 0.00063 & 0.10 & $-0.08$\\
+standardization & 0.020 & 0.0066 & \textbf{106.41} & 0.23\\
+positive control $0.5\,G$ & 0.25 & 0.25 & \textbf{149.82} & 0.34\\
+\bottomrule
+\end{tabular}
+\end{table}
+The bias statistic is $\|\bar d\|^2/(\operatorname{tr}\widehat{\mathrm{Var}}(d)/M)$ on the
+paired differences $d_i$, approximately $\chi^2_{k}/k$ with an effective dimension
+$k_{\text{eff}}\approx1.3$--$2$; the null distribution is skewed, so the cut $z<3$ is a heuristic.
+The argument rests on the controls: the positive control ($0.5G$, exactly half the true gradient)
+is detected with $z=150$, while the learned baseline gives $z=0.1$ under the same test.
+
+\begin{table}[H]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\caption{V5 trace (policy \texttt{value\_lr0.01\_s2}, one episode of return 233, the pole fell):
+first 5 of the first 10 steps and the last 3 steps. $\pi$ = probability of ``right''.}\label{tab:v5}
+\begin{tabular}{rrrlrrrr}
+\toprule
+$t$ & $\theta$ & $\dot\theta$ & action & $\pi(\text{right}|s)$ & $G_t$ & $V(s_t)$ & $A_t$\\
+\midrule
+0 & 0.011 & $-0.037$ & left & 0.000 & 20.000 & 19.946 & 0.054\\
+1 & 0.010 & 0.259 & left & 0.068 & 20.000 & 19.902 & 0.098\\
+2 & 0.015 & 0.555 & right & 0.762 & 20.000 & 19.863 & 0.137\\
+3 & 0.026 & 0.267 & left & 0.146 & 20.000 & 19.914 & 0.085\\
+4 & 0.032 & 0.568 & right & 0.877 & 20.000 & 19.874 & 0.125\\
+\midrule
+230 & 0.016 & 0.015 & right & 0.570 & 2.852 & 3.945 & $-1.092$\\
+231 & 0.017 & $-0.272$ & left & 0.011 & 1.950 & 3.210 & $-1.260$\\
+232 & 0.011 & 0.026 & left & 0.575 & 1.000 & 2.766 & $-1.766$\\
+\bottomrule
+\end{tabular}
+\end{table}
+The trace shows the expected interaction: actions alternate to keep $\theta$ small, $V$ tracks
+the saturated return $\approx20$ (so $A_t\approx0$ early), and the episode terminates because the
+cart leaves the track ($x=2.399$ at $t=232$) while the pole is still nearly upright; near the end
+$G_t$ falls below $V$, $A_t<0$, and the last actions are discouraged, as they should be.
+
+% ================================================================ pong
+\section{Policy Gradient on Pong-v5}\label{sec:pong}
+
+\pending
+
+\subsection{Method}\label{sec:pong-method}
+
+\begin{itemize}
+\item \textbf{Environment and actions.} \path{ALE/Pong-v5}; the policy chooses between two
+  actions, RIGHT and LEFT, mapped to ALE actions 2 and 3 (checked by name in
+  \texttt{check\_pong.py}).
+\item \textbf{Input.} Every frame is preprocessed with the function given in the assignment
+  (crop, downsample by 2, erase background, binarize $\to80\times80$); for speed the identical
+  operation runs inside the environment workers, and \texttt{check\_pong.py} asserts it is
+  pixel-identical to the given \texttt{preprocess} on 200 frames. The network input is the
+  frame difference $x_t=f_t-f_{t-1}$ (with $f_{-1}=0$), so the policy can see the motion of the
+  ball.
+\item \textbf{Networks.} Policy MLP $6400\to200\to2$ (ReLU, softmax over RIGHT/LEFT). Part~2:
+  value MLP $6400\to200\to1$.
+\item \textbf{Updates.} 16 environments play one full game each in a synchronous round; one Adam
+  step per round on those 16 episodes (loss averaged over episodes). Environments that finish
+  early keep being stepped but their extra transitions are discarded, so every sample is on-policy.
+  Truncation by the ALE frame cap is treated as the end of the episode.
+\item \textbf{Returns.} $\gamma=0.99$, the same reward-to-go estimator without $\gamma^t$ as for
+  CartPole, with the discounted sum \emph{reset at every point} (non-zero reward), because each
+  point is re-served and actions in one rally do not influence the next (Karpathy, 2016);
+  \texttt{--no-reset-at-point} is the ablation flag.
+\item \textbf{Part 2 baseline.} Learned $V(s)$ as in CartPole, separate Adam with lr $10^{-3}$,
+  3 regression steps per round, detached pre-update values in the advantages.
+\item \textbf{Learning rate and sweep.} Adam with lr different from 0.01 (by analogy with the
+  CartPole instability at 0.01 we expect 0.01 to collapse with Adam): lr
+  $\in\{10^{-3},3\cdot10^{-4},10^{-4}\}\times$ baseline $\in\{$none, value$\}\times2$ seeds = 12
+  runs, each on a 20-core CPU node of Northwestern's Quest cluster (16 environment workers + the
+  learner), 7.5\,h of training per run (resumable from \texttt{last.pt}).
+\item \textbf{Evaluation.} The final model \texttt{last.pt} is evaluated on 500 episodes with
+  seeds disjoint from training; \texttt{best.pt} (selected on the noisy training moving average,
+  hence optimistically biased) is secondary only.
+\end{itemize}
+
+\subsection{Setup}
+\todo{training budget actually reached (episodes/rounds per run), wall-clock, random-policy reference.}
+
+\subsection{Part 1 results (no baseline)}
+\todo{training curve with 100-episode moving average; 500-episode histogram with mean and std;
+all sweep runs.}
+
+\subsection{Part 2 results (learned $V(s)$ baseline)}
+\todo{training curve with 100-episode moving average; 500-episode histogram with mean and std;
+comparison with Part 1.}
+
+\subsection{Edge cases}
+\todo{point-boundary reset of returns, truncation by the frame cap, early-finishing environments,
+std = 0 in standardization, sticky actions.}
+
+\subsection{Validation tests}
+\todo{results of \texttt{check\_pong.py} (preprocessing identity, action mapping, returns with
+reset), \texttt{--no-reset-at-point} ablation, random-policy reference, greedy vs sampled.}
+
+% ================================================================ future
+\section{Additional 3 months: further validation and experiments}\label{sec:future}
+
+\paragraph{Shuttle.}
+\begin{itemize}
+\item \textbf{Other arrival distributions:} Poisson, geometric, bursty (Markov-modulated) and
+  time-of-day non-stationary arrivals; check whether the optimal policy stays a threshold policy
+  and compare with the structural result for monotone, submodular cost.
+\item \textbf{Capacity and fleet sweeps:} $K\in\{5,\dots,50\}$, several shuttles with travel
+  times (multi-dimensional state), and a cap sweep to find where the cap starts to bind.
+\item \textbf{Exact policy-gap tests:} for every threshold $\tau\in\{0,\dots,200\}$ evaluate
+  $V^{\tau}$ exactly and verify $\tau=13$ is the minimizer for all states, not only at $s=0$.
+\item \textbf{Monte Carlo with many seeds}, reporting the empirical distribution of $z$-scores
+  (coverage of the confidence intervals), and the average-cost ($\gamma\to1$) limit via relative
+  value iteration.
+\end{itemize}
+
+\paragraph{CartPole.}
+\begin{itemize}
+\item \textbf{More seeds and statistics:} 20--30 seeds per configuration, bootstrap confidence
+  intervals on the evaluation mean and on the fraction of 500-step episodes, and a
+  permutation / Mann--Whitney test for Part~1 vs Part~2 instead of an eyeball comparison of 5 seeds.
+\item \textbf{Gradient-variance tracking during training} (not only at two fixed policies), and the
+  signal-to-noise ratio of the gradient vs learning progress, to connect the variance reduction to
+  the learning curves.
+\item \textbf{Finite-difference gradient checks} on small tabular MDPs where $J(\theta)$ can be
+  computed exactly, for both the $\gamma^t$-weighted and reward-to-go estimators and for the
+  baseline variants, including the \emph{direction} of the reward-to-go bias (V1 only shows a
+  scalar factor).
+\item \textbf{Stronger variance reduction:} actor-critic with GAE($\lambda$), batches of several
+  episodes per update, entropy regularization (to prevent the near-deterministic collapse),
+  gradient clipping, and learning-rate schedules / decay to remove the late oscillations of
+  \cref{fig:p1}.
+\item \textbf{Robustness:} perturbed dynamics (pole length, mass, sensor noise), observation
+  noise, and the effect of $\gamma$ on the plateau caused by return saturation.
+\end{itemize}
+
+\paragraph{Pong.}
+\begin{itemize}
+\item \textbf{Longer training and more seeds} per learning rate, with confidence intervals of the
+  500-episode evaluation.
+\item \textbf{Sticky actions:} Pong-v5 uses sticky actions by default; compare training and
+  evaluation with and without them to measure robustness of the learned policy.
+\item \textbf{Opponent analysis:} which points are won/lost (serve direction, ball speed), rally
+  lengths, and whether the agent exploits a weakness of the built-in opponent.
+\item \textbf{Architecture:} a CNN policy on stacked frames instead of the 6400-200-2 MLP on
+  frame differences, and a shared policy/value trunk.
+\item \textbf{Ablations:} point-boundary reset of the returns, frame difference vs single frame,
+  batch size (number of environments per update), and actor-critic/GAE as for CartPole.
+\end{itemize}
+
+% ================================================================ refs
+\section*{References}
+\begin{small}
+\begin{itemize}[leftmargin=*]
+\item M.~L. Puterman. \emph{Markov Decision Processes: Discrete Stochastic Dynamic Programming}.
+  Wiley, 1994 (Thm.~6.3.1: value-iteration stopping rule).
+\item R.~J. Williams. Simple statistical gradient-following algorithms for connectionist
+  reinforcement learning. \emph{Machine Learning}, 8:229--256, 1992.
+\item F.~Pardo, A.~Tavakoli, V.~Levdik, P.~Kormushev. Time limits in reinforcement learning.
+  \emph{ICML}, 2018.
+\item C.~Nota, P.~S. Thomas. Is the policy gradient a gradient? \emph{AAMAS}, 2020.
+\item A.~Karpathy. Deep reinforcement learning: Pong from pixels. Blog post, 2016.
+\end{itemize}
+\end{small}
+
+\end{document}

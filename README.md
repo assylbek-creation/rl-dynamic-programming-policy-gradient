@@ -9,8 +9,8 @@ python3 -m venv env && source env/bin/activate
 pip install -r requirements.txt
 ```
 
-Python 3.12. CPU is enough: the networks are tiny and Pong is limited by the Atari emulator, not by
-the GPU (measured; see the report).
+Python 3.12. CPU is enough: the networks are tiny and Pong is limited by the Atari emulator and the learner
+process, not by the GPU (`scripts/bench_pong_throughput.py` measures the rollout throughput).
 
 ## 1. Shuttle dispatching (enumeration, value iteration, policy iteration)
 

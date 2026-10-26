@@ -31,7 +31,7 @@ def make_plots(run, title=""):
     ax.plot(ep, moving_average(ret), lw=2, label="moving average (100 episodes)")
     ax.set_xlabel("training episode")
     ax.set_ylabel("episode reward")
-    ax.set_title(f"{title} — training reward")
+    ax.set_title(f"{title}\ntraining reward", fontsize=10)
     ax.grid(alpha=0.3)
     ax.legend()
     fig.tight_layout()
@@ -47,7 +47,8 @@ def make_plots(run, title=""):
         ax.axvline(r.mean(), color="k", ls="--", label=f"mean = {r.mean():.2f}")
         ax.set_xlabel("episode reward")
         ax.set_ylabel("number of episodes")
-        ax.set_title(f"{title} — {len(r)} evaluation episodes ({tag})\nmean = {r.mean():.2f}, std = {r.std():.2f}")
+        ax.set_title(f"{title}\n{len(r)} evaluation episodes ({tag}): mean = {r.mean():.2f}, std = {r.std():.2f}",
+                     fontsize=10)
         ax.legend()
         fig.tight_layout()
         fig.savefig(os.path.join(run, f"eval_hist_{tag}.png"), dpi=150)

@@ -21,6 +21,9 @@ T11 trace         first 10 steps of pi* from s=0: state, arrivals, action, cost,
 T12 closed forms  model-independent hand-derived numbers: deterministic-cycle value, never/always-dispatch
                   values, last-period value V_{T-1}(s) = c_h s, uncapped never-dispatch bound
 T13 robustness    Q-value margin at the threshold and the threshold under a very loose VI tolerance
+T4b calibration   T4 repeated with 40 seeds: z-scores ~ N(0,1), Bonferroni rejections ~5% of runs
+T14 cost timing   holding cost charged after arrivals (V shifts by c_h E[A]/(1-g), same policy) or on s
+                  before the dispatch: does the optimal threshold change?
 """
 import json
 import os
@@ -243,6 +246,37 @@ def main():
     report("T13_threshold_robustness", all(v == th for v in loose.values()),
            Q_wait_minus_Q_dispatch={int(k): round(float(Q[0, k] - Q[1, k]), 2) for k in (th - 1, th)},
            threshold_by_VI_eps=loose)
+
+    # T4b: is the Monte Carlo check calibrated? Repeat it over 40 seeds; under a correct solver the
+    # z-scores are ~N(0, 1) and the per-run Bonferroni rule rejects in about 5% of runs.
+    zs, rejections = [], 0
+    for seed in range(40):
+        r = np.random.default_rng(1000 + seed)
+        run = []
+        for s0 in (0, 12, 13, 50, 150, 200):
+            c = simulate(mdp, pol_pi, s0, 5000, 400, r)
+            run.append((c.mean() - V_pi[s0]) / (c.std(ddof=1) / np.sqrt(len(c))))
+        zs += run
+        rejections += int(max(abs(z) for z in run) >= 2.64)
+    zs = np.array(zs)
+    report("T4b_monte_carlo_calibration", abs(zs.mean()) < 3 / np.sqrt(len(zs)) and 0.8 < zs.std() < 1.2,
+           runs=40, z_mean=round(float(zs.mean()), 3), z_std=round(float(zs.std()), 3),
+           runs_rejected_by_bonferroni=f"{rejections}/40 (expected about 2)")
+
+    # T14: does the answer depend on when the holding cost is charged? Two alternative readings of
+    # "cost per customer left waiting (incurred after dispatch)".
+    after_arrivals = ShuttleMDP()
+    after_arrivals.cost = after_arrivals.cost + after_arrivals.c_h * float(np.dot(after_arrivals.arrivals, after_arrivals.probs))
+    Va, pa, _, _ = policy_iteration(after_arrivals)
+    before_dispatch = ShuttleMDP()
+    before_dispatch.cost = before_dispatch.c_f * np.array([[0.0], [1.0]]) + before_dispatch.c_h * before_dispatch.S[None, :]
+    Vb2, pb2, _, _ = policy_iteration(before_dispatch)
+    shift = Va - V_pi
+    expected_shift = mdp.c_h * 3.0 / (1 - mdp.gamma)  # c_h E[A] / (1 - gamma), E[A] = 3
+    report("T14_cost_timing", threshold(pa) == threshold(pol_pi) and np.allclose(shift, expected_shift, atol=1e-6),
+           threshold_holding_after_arrivals=threshold(pa), V_shift=f"{shift.min():.4f}..{shift.max():.4f}",
+           expected_shift=round(expected_shift, 4), threshold_holding_on_s_before_dispatch=threshold(pb2),
+           V0_holding_on_s_before_dispatch=round(float(Vb2[0]), 2))
 
     with open(os.path.join(OUT, "validation.json"), "w") as f:
         json.dump(results, f, indent=2, default=str)

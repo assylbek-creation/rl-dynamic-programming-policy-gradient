@@ -289,5 +289,20 @@
       "1.0": 13,
       "1e-06": 13
     }
+  },
+  "T4b_monte_carlo_calibration": {
+    "pass": true,
+    "runs": 40,
+    "z_mean": 0.016,
+    "z_std": 1.007,
+    "runs_rejected_by_bonferroni": "2/40 (expected about 2)"
+  },
+  "T14_cost_timing": {
+    "pass": true,
+    "threshold_holding_after_arrivals": 13,
+    "V_shift": "120.0000..120.0000",
+    "expected_shift": 120.0,
+    "threshold_holding_on_s_before_dispatch": 13,
+    "V0_holding_on_s_before_dispatch": 680.26
   }
 }
