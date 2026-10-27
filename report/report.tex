@@ -43,8 +43,6 @@
 \newcommand{\cf}{c_f}
 \newcommand{\ch}{c_h}
 \newcommand{\Vs}{V^{*}}
-\newcommand{\todo}[1]{\textcolor{red}{\textbf{[TODO: #1]}}}
-\newcommand{\pending}{\par\noindent\fcolorbox{red}{red!6}{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule}{\centering\textcolor{red}{\textbf{PONG RESULTS PENDING}}}}\par}
 \newcommand{\repo}{\href{https://github.com/assylbek-creation/advanced_alg}{\texttt{https://github.com/assylbek-creation/advanced\_alg}}}
 
 \begin{document}
@@ -80,8 +78,9 @@ $\Vs(0)=576.67$ and agree to $5\times10^{-9}$ (all 12 pass/fail validation tests
 REINFORCE on CartPole-v1 (5 seeds, 5000 episodes, Adam lr $10^{-3}$) reaches a mean
 500-episode evaluation reward of $340.9$ without a baseline (Part~1) and $439.8$ with a
 learned state-value baseline (Part~2), averaged over seeds; the headline runs (median seed of each
-part) score $406.7\pm111.9$ and $490.0\pm36.6$. The Pong-v5 runs are described in
-\cref{sec:pong}; their results are pending.
+part) score $406.7\pm111.9$ and $490.0\pm36.6$. On Pong-v5 (lr $10^{-3}$, 7.5\,h per run,
+2 seeds) the final policies win every evaluation game: $14.74\pm3.11$ / $14.89\pm3.17$ without and
+$16.44\pm2.62$ / $17.12\pm2.32$ with the baseline (random policy: $-20.31$).
 \end{minipage}
 
 \vspace{0.8cm}
@@ -100,7 +99,9 @@ CartPole Part 1 plots (training curve, histogram) & \cref{fig:p1} \\
 CartPole Part 2 plots (training curve, histogram) & \cref{fig:p2} \\
 CartPole all seeds (no cherry-picking) & \cref{tab:seeds}, \cref{fig:allseeds,fig:p1p2} \\
 CartPole edge cases / validation tests V1--V8 & \cref{sec:cp-edge}, \cref{sec:cp-tests} (\cref{tab:cp-tests}) \\
-Pong-v5 (method; results pending) & \cref{sec:pong} \\
+Pong-v5 method, setup, all 14 runs & \cref{sec:pong-method,sec:pong-setup}, \cref{tab:pong-runs} \\
+Pong Part 1 and Part 2 plots (training curves, histograms) & \cref{fig:pong-curves,fig:pong-hist} \\
+Pong edge cases / validation tests P1--P6 & \cref{sec:pong-edge}, \cref{sec:pong-tests} (\cref{tab:pong-tests}) \\
 Additional 3 months & \cref{sec:future} \\
 \bottomrule
 \end{tabularx}
@@ -152,7 +153,10 @@ python pg/pong.py --baseline none  --lr 1e-3 --seed 0 --out results/pong/none_lr
 python pg/pong.py --baseline value --lr 1e-3 --seed 0 --out results/pong/value_lr1e-3_s0   # Part 2
 python pg/evaluate_pong.py --ckpt results/pong/value_lr1e-3_s0/last.pt --episodes 500
 python pg/plot_results.py --run results/pong/value_lr1e-3_s0 --title "Pong, value baseline"
-mkdir -p logs && sbatch slurm/pong_train.sh   # the 12-run sweep on Quest (Slurm array)
+mkdir -p logs && sbatch slurm/pong_train.sh   # all 14 runs on Quest (Slurm array)
+sbatch --array=1-14 slurm/pong_eval.sh          # 500-episode evaluation + plots of every run
+python pg/pong_summary.py --root results/pong  # table + summary figures -> results/pong/summary/
+sbatch slurm/pong_tests.sh results/pong/none_lr1e-3_s1 results/pong/value_lr1e-3_s1   # P1-P6
 \end{lstlisting}
 
 % ================================================================ shuttle
@@ -767,8 +771,6 @@ $G_t$ falls below $V$, $A_t<0$, and the last actions are discouraged, as they sh
 % ================================================================ pong
 \section{Policy Gradient on Pong-v5}\label{sec:pong}
 
-\pending
-
 \subsection{Method}\label{sec:pong-method}
 
 \begin{itemize}
@@ -793,34 +795,202 @@ $G_t$ falls below $V$, $A_t<0$, and the last actions are discouraged, as they sh
   \texttt{--no-reset-at-point} is the ablation flag.
 \item \textbf{Part 2 baseline.} Learned $V(s)$ as in CartPole, separate Adam with lr $10^{-3}$,
   3 regression steps per round, detached pre-update values in the advantages.
-\item \textbf{Learning rate and sweep.} Adam with lr different from 0.01 (by analogy with the
-  CartPole instability at 0.01 we expect 0.01 to collapse with Adam): lr
+\item \textbf{Learning rate and sweep.} Main sweep: Adam lr
   $\in\{10^{-3},3\cdot10^{-4},10^{-4}\}\times$ baseline $\in\{$none, value$\}\times2$ seeds = 12
   runs, each on a 20-core CPU node of Northwestern's Quest cluster (16 environment workers + the
-  learner), 7.5\,h of training per run (resumable from \texttt{last.pt}).
+  learner), 7.5\,h of training per run (resumable from \texttt{last.pt}). The assignment default
+  lr $0.01$ was run as an ablation (both parts, seed 0, 2.5\,h); it collapses the policy entropy
+  (\cref{sec:pong-edge}), which is why the main sweep uses smaller learning rates.
 \item \textbf{Evaluation.} The final model \texttt{last.pt} is evaluated on 500 episodes with
-  seeds disjoint from training; \texttt{best.pt} (selected on the noisy training moving average,
-  hence optimistically biased) is secondary only.
+  seeds disjoint from training (stochastic sampling, population std); \texttt{best.pt} (selected
+  on the noisy training moving average, hence optimistically biased) is not reported.
 \end{itemize}
 
-\subsection{Setup}
-\todo{training budget actually reached (episodes/rounds per run), wall-clock, random-policy reference.}
+\subsection{Setup}\label{sec:pong-setup}
 
-\subsection{Part 1 results (no baseline)}
-\todo{training curve with 100-episode moving average; 500-episode histogram with mean and std;
-all sweep runs.}
+\textbf{How to run} (from the repository root; one Slurm array task per line of
+\texttt{slurm/pong\_configs.txt}, 14 lines):
+\begin{lstlisting}
+sbatch slurm/pong_train.sh                      # training, 7.5 h per run (lr 0.01: 2.5 h)
+sbatch --array=1-14 slurm/pong_eval.sh          # 500 games of last.pt per run + per-run plots
+python pg/pong_summary.py --root results/pong  # table + summary figures -> results/pong/summary/
+sbatch slurm/pong_tests.sh results/pong/none_lr1e-3_s1 results/pong/value_lr1e-3_s1   # P1-P6
+\end{lstlisting}
 
-\subsection{Part 2 results (learned $V(s)$ baseline)}
-\todo{training curve with 100-episode moving average; 500-episode histogram with mean and std;
-comparison with Part 1.}
+\textbf{Budget.} Every main-sweep run trained for 7.5\,h of wall-clock time; because the budget is in
+time, the number of training episodes differs between runs (16\,624 to 37\,648, i.e.\ 1039 to 2353
+updates of 16 episodes; \cref{tab:pong-runs}). Compare runs at equal episode counts in the learning
+curves, not by their final episode. Reference: a uniform random RIGHT/LEFT policy scores
+$-20.31\pm0.95$ (32 games, P1).
 
-\subsection{Edge cases}
-\todo{point-boundary reset of returns, truncation by the frame cap, early-finishing environments,
-std = 0 in standardization, sticky actions.}
+\textbf{Hardware (CPU, not GPU).} Rollout throughput on a Quest node (Xeon Gold 6230R, 52 cores,
+\texttt{scripts/bench\_pong\_throughput.py}): 16 environments 5.7k steps/s with raw frames vs
+7.0k with preprocessing inside the workers; 32 environments 4.8k / 6.4k; 48 environments 5.3k / 7.6k.
+Throughput does not grow with the number of environments, so one run is limited by the learner
+process; the extra cores were spent on running the sweep in parallel (20 cores per run).
 
-\subsection{Validation tests}
-\todo{results of \texttt{check\_pong.py} (preprocessing identity, action mapping, returns with
-reset), \texttt{--no-reset-at-point} ablation, random-policy reference, greedy vs sampled.}
+\textbf{Headline learning rate (rule fixed in advance).} Among the main-sweep learning rates, the one
+with the highest mean final 100-episode average over its 4 runs (2 parts $\times$ 2 seeds):
+$10^{-3}$ (15.83) vs $3\cdot10^{-4}$ (13.40) and $10^{-4}$ (8.22). lr 0.01 ($-1.63$) is not
+eligible (2 runs, 2.5\,h budget). At the headline lr \emph{both} seeds of both parts are shown,
+so no seed is selected.
+
+\begin{table}[H]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\caption{All 14 Pong runs (\texttt{pong\_summary.json}). ``Final MA'': 100-episode
+moving average of the training reward at the end; ``MA$>$0'': first training episode with a positive
+moving average; eval: 500 games of the final policy, mean $\pm$ population std, and fraction of
+games won. $^\ast$lr 0.01 runs: assignment-default ablation, 2.5\,h, one seed.}
+\label{tab:pong-runs}
+\begin{tabular}{llrrrrrrr}
+\toprule
+baseline & lr / seed & hours & episodes & final MA & MA$>$0 & entropy & eval mean $\pm$ std & won\\
+\midrule
+none (P1)  & $10^{-2}$/0$^\ast$ & 2.5  & 9\,600  & $-7.27$ & never & 0.012 & $-5.97\pm4.55$ & 0.090\\
+value (P2) & $10^{-2}$/0$^\ast$ & 2.5  & 6\,624  & 4.00    & 2\,703 & 0.020 & $3.79\pm7.61$  & 0.684\\
+\midrule
+none (P1)  & $10^{-3}$/0 & 7.5  & 20\,816 & 15.01 & 2\,781 & 0.069 & $14.74\pm3.11$ & 1.000\\
+none (P1)  & $10^{-3}$/1 & 7.5  & 35\,632 & 15.21 & 3\,479 & 0.065 & $14.89\pm3.17$ & 1.000\\
+value (P2) & $10^{-3}$/0 & 7.51 & 17\,664 & 16.03 & 1\,908 & 0.081 & $\mathbf{16.44\pm2.62}$ & 1.000\\
+value (P2) & $10^{-3}$/1 & 7.5  & 24\,224 & 17.06 & 1\,621 & 0.050 & $\mathbf{17.12\pm2.32}$ & 1.000\\
+\midrule
+none (P1)  & $3\cdot10^{-4}$/0 & 7.5  & 23\,440 & 12.25 & 6\,360 & 0.149 & $12.56\pm3.93$ & 0.998\\
+none (P1)  & $3\cdot10^{-4}$/1 & 7.5  & 37\,648 & 14.66 & 6\,181 & 0.130 & $14.46\pm3.34$ & 1.000\\
+value (P2) & $3\cdot10^{-4}$/0 & 7.5  & 24\,368 & 12.78 & 5\,274 & 0.128 & $12.70\pm3.39$ & 0.998\\
+value (P2) & $3\cdot10^{-4}$/1 & 7.51 & 16\,624 & 13.90 & 3\,661 & 0.148 & $13.53\pm3.67$ & 1.000\\
+\midrule
+none (P1)  & $10^{-4}$/0 & 7.51 & 30\,032 & 7.09 & 15\,981 & 0.270 & $7.52\pm6.24$ & 0.872\\
+none (P1)  & $10^{-4}$/1 & 7.5  & 35\,680 & 8.76 & 16\,912 & 0.266 & $8.07\pm5.34$ & 0.930\\
+value (P2) & $10^{-4}$/0 & 7.51 & 22\,416 & 9.46 & 9\,407  & 0.257 & $9.45\pm5.61$ & 0.942\\
+value (P2) & $10^{-4}$/1 & 7.51 & 18\,528 & 7.57 & 9\,183  & 0.266 & $7.05\pm6.35$ & 0.866\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Part 1 and Part 2 results (headline lr $10^{-3}$)}\label{sec:pong-results}
+
+\Cref{fig:pong-curves} gives the required training plot (episode reward and its 100-episode moving
+average) and \cref{fig:pong-hist} the required 500-episode histograms with mean and std, for both
+parts and both seeds at the headline lr.
+
+\begin{itemize}
+\item \textbf{Part 1 (no baseline):} evaluation $14.74\pm3.11$ (seed 0) and $14.89\pm3.17$
+  (seed 1); every one of the 500 games is won in both seeds; 0.4\% / 0.6\% of the games are won 21--0.
+\item \textbf{Part 2 (learned $V(s)$ baseline):} evaluation $16.44\pm2.62$ (seed 0) and
+  $17.12\pm2.32$ (seed 1); again every game is won, 3.0\% / 3.8\% of them 21--0.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.86\linewidth]{../results/pong/summary/part1_vs_part2.png}
+\caption{\textbf{Pong-v5, Parts 1 and 2, Adam lr $10^{-3}$, 16 episodes per update:} episode reward
+(faint) and 100-episode moving average (bold) versus training episode, both seeds of both parts.
+The runs end at different episode counts because the budget is 7.5\,h of wall-clock time.}
+\label{fig:pong-curves}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{../results/pong/summary/eval_hist_grid.png}
+\caption{\textbf{Pong-v5, lr $10^{-3}$:} histograms of 500 evaluation games of the final policy
+(reward = points won $-$ points lost). Part 1: mean 14.74, std 3.11 (seed 0); mean 14.89, std 3.17
+(seed 1). Part 2: mean 16.44, std 2.62 (seed 0); mean 17.12, std 2.32 (seed 1).}
+\label{fig:pong-hist}
+\end{figure}
+
+\paragraph{Part 1 vs Part 2.}
+\begin{itemize}
+\item \textbf{Faster learning at every learning rate:} the learned baseline reaches a positive
+  moving average earlier in every pair (\cref{tab:pong-runs}): 1908 / 1621 vs 2781 / 3479 episodes
+  at $10^{-3}$, 5274 / 3661 vs 6360 / 6181 at $3\cdot10^{-4}$, 9407 / 9183 vs 15\,981 / 16\,912 at
+  $10^{-4}$, and 2703 vs never at $10^{-2}$ (\cref{fig:pong-lr}).
+\item \textbf{Final quality:} at the headline lr $10^{-3}$ both Part~2 seeds beat both Part~1 seeds
+  (eval 16.44 / 17.12 vs 14.74 / 14.89, with a smaller std), although the Part~2 runs trained on
+  fewer episodes (17\,664 / 24\,224 vs 20\,816 / 35\,632). At $3\cdot10^{-4}$ the final evaluation is
+  close and slightly favours Part~1 on average (12.70 / 13.53 vs 12.56 / 14.46). At $10^{-4}$ the
+  seeds overlap (9.45 / 7.05 vs 7.52 / 8.07). With 2 seeds per cell we do not claim a significant
+  difference in final score below lr $10^{-3}$; the consistent effect is the speed of learning, in
+  line with the variance reduction measured in P5 (learned $V$: $0.28\times$ the no-baseline variance).
+\item \textbf{lr 0.01:} Part~1 does not learn to win ($-5.97\pm4.55$, 9\% of games won); Part~2
+  learns partly ($3.79\pm7.61$), both with a nearly deterministic policy (entropy 0.012 / 0.020).
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{../results/pong/tests/pong_learning_curves.png}
+\caption{P6: 100-episode moving average for all 14 runs, by learning rate (blue: Part~1, orange:
+Part~2; solid/dashed: seeds). Dotted line: $-21$. At every learning rate the value baseline
+crosses zero first; lr $10^{-2}$ learns slowly or not at all.}
+\label{fig:pong-lr}
+\end{figure}
+
+\subsection{Edge cases}\label{sec:pong-edge}
+
+\begin{enumerate}[label=G\arabic*.]
+\item \textbf{Point boundaries.} A game consists of independent points; the discounted sum is
+  restarted at every non-zero reward, so $G_t\in[-1,1]$ and its sign is the outcome of the
+  \emph{current} point. Checked on 252\,905 real steps (P3). Without the reset, $|G_t|$ is larger
+  (0.572 vs 0.469) and the gradient variance grows by $1.54\times$ (P5).
+\item \textbf{Sticky actions.} Pong-v5 repeats the previous action at random (sticky actions), so
+  the environment is stochastic even for a deterministic policy. The evaluation keeps the default
+  setting; P2 switches it off: the Part~2 policy then wins 21--0 in all 32 sampled games (std 0).
+\item \textbf{Nearly deterministic policy.} The final entropy at lr $10^{-3}$ is only 0.05--0.08,
+  so sampled and greedy play almost coincide (17.28 vs 17.56, P2). Without sticky actions the greedy
+  policy and the environment are both deterministic, and every seed replays the same 2294-step game;
+  it is reported as one episode, not as 32 independent ones.
+\item \textbf{Entropy collapse at lr 0.01.} With the assignment-default lr the entropy drops to
+  0.011 (Part~1) and 0.019 (Part~2) within 2.5\,h and the policy stops exploring: Part~1 never
+  reaches a positive moving average. This measured collapse is the reason for the smaller learning
+  rates.
+\item \textbf{ALE frame-cap truncation} is treated as the end of the episode, like termination. In
+  the 64 test episodes of P3 every episode ended exactly on a scored point (0 trailing steps after the
+  last point), so no game was cut mid-rally there.
+\item \textbf{First frame.} The input is the frame difference with $f_{-1}=0$, so $x_0=f_0$ (18 pixels
+  on in the P4 trace) instead of an undefined difference.
+\item \textbf{Synchronous rounds.} Games have different lengths; environments that finish early keep
+  being stepped by the vector env, but those transitions are discarded, so every gradient sample comes
+  from the current policy and from a complete game.
+\item \textbf{Zero-variance returns} in standardization are guarded by $+10^{-8}$
+  (\texttt{check\_pong.py}); the action mapping RIGHT/LEFT $=$ 2/3 and the preprocessing identity
+  are also checked there.
+\end{enumerate}
+
+\subsection{Validation tests}\label{sec:pong-tests}
+
+\textbf{How to run:} \texttt{python pg/check\_pong.py} (pipeline checks, about 10\,s) and the
+\texttt{pong\_tests.sh} command of \cref{sec:pong-setup}, which runs \texttt{pg/pong\_tests.py} on the \emph{final} lr-$10^{-3}$ seed-1 models (Part~2: 24\,224 training
+episodes; Part~1: 35\,632) and writes \path{results/pong/tests/pong_tests_last.json}. P2, P3 and P5
+have pass criteria and pass; P1, P6 are references; P4 is a trace.
+
+\begin{small}
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}L{0.12\linewidth}L{0.31\linewidth}L{0.24\linewidth}L{0.27\linewidth}@{}}
+\caption{Pong validation tests (\texttt{pg/pong\_tests.py}); measured values from
+\texttt{pong\_tests\_last.json}.}\label{tab:pong-tests}\\
+\toprule
+Test & What it does & Theory predicts & Measured \\
+\midrule
+\endfirsthead
+\toprule
+Test & What it does & Theory predicts & Measured \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+P1 random & Uniform random RIGHT/LEFT, 32 games & ``no learning'': close to $-21$ & $-20.31\pm0.95$, mean length 1017 steps \\
+P2 stochasticity & Part~2 policy: sampled vs greedy, with and without sticky actions (32 games each) & greedy $\ge$ sampled $-2$\,SE; removing environment noise should not hurt & sampled $17.28\pm2.60$, greedy $17.56\pm2.22$; no sticky actions: sampled $21.0\pm0$, greedy one deterministic 21--0 game (2294 steps) for every seed; Part~1 sampled $14.69\pm2.98$ \\
+P3 point reset & 64 real games: sign and size of $G_t$ with the reset at points & $\mathrm{sign}(G_t)=$ next point's outcome, $|G_t|\le1$, rewards $\pm1$ & 252\,905 steps, 1\,620 points: 0 wrong signs, 0 with $|G_t|>1$, 0 trailing steps, 0 rewards $\ne\pm1$ \\
+P4 trace & First 10 steps and the steps around the first point & $G_t$ grows as $\gamma^k$ towards the point and resets after it; $V$ tracks $G$ & $G_t$ = 0.97, 0.98, 0.99, 1.00 at $t=90$--93 (point won at $t=93$, $V=1.016$), then 0.389 at $t=94$; $|A_t|\le0.05$ near the point \\
+P5 variance & 48 games of the Part~2 policy: per-game gradient variance with no baseline, constant baseline (0.278), learned $V$; no reset at points & $V$ explains part of $G$ ($R^2>0$) and beats the constant; no reset $\to$ larger $|G|$ and variance & variance ratio: constant 0.815, learned $V$ \textbf{0.279}; $R^2(V)=0.602$; no reset: $1.54\times$ variance, mean $|G|$ $0.469\to0.572$ \\
+P6 training & Summary and learning curves of all runs & lower lr slower; baseline faster & \cref{tab:pong-runs}, \cref{fig:pong-curves,fig:pong-lr} \\
+\end{longtable}
+\end{small}
+
+Unbiasedness of the shared advantage code (\texttt{reinforce.py}) is shown on CartPole (V1, V2); P5
+measures the variance reduction on the actual Pong policy. The P2 sampled score of the Part~2 model
+(17.28, 32 games) agrees with its 500-game evaluation (17.12), and the Part~1 model's (14.69) with
+its evaluation (14.89).
 
 % ================================================================ future
 \section{Additional 3 months: further validation and experiments}\label{sec:future}
@@ -863,8 +1033,9 @@ reset), \texttt{--no-reset-at-point} ablation, random-policy reference, greedy v
 \begin{itemize}
 \item \textbf{Longer training and more seeds} per learning rate, with confidence intervals of the
   500-episode evaluation.
-\item \textbf{Sticky actions:} Pong-v5 uses sticky actions by default; compare training and
-  evaluation with and without them to measure robustness of the learned policy.
+\item \textbf{Sticky actions:} P2 only \emph{evaluates} without them; train without sticky actions
+  and evaluate with them (and vice versa) to measure how much the policy relies on a deterministic
+  environment.
 \item \textbf{Opponent analysis:} which points are won/lost (serve direction, ball speed), rally
   lengths, and whether the agent exploits a weakness of the built-in opponent.
 \item \textbf{Architecture:} a CNN policy on stacked frames instead of the 6400-200-2 MLP on
