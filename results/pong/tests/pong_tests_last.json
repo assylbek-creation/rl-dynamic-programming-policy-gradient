@@ -1,0 +1,372 @@
+{
+  "checkpoints": {
+    "value_run": "results/pong/value_lr1e-3_s1",
+    "ckpt": "last.pt",
+    "trained_episodes": 24224,
+    "none_run_trained_episodes": 35632
+  },
+  "P1_random_policy_reference": {
+    "pass": null,
+    "episodes": 32,
+    "mean": -20.31,
+    "std": 0.95,
+    "mean_length": 1017.0
+  },
+  "P2_stochasticity": {
+    "pass": true,
+    "sampled": {
+      "episodes": 32,
+      "mean": 17.28,
+      "std": 2.6,
+      "mean_length": 3900.0
+    },
+    "greedy": {
+      "episodes": 32,
+      "mean": 17.56,
+      "std": 2.22,
+      "mean_length": 3768.0
+    },
+    "sampled_no_sticky_actions": {
+      "episodes": 32,
+      "mean": 21.0,
+      "std": 0.0,
+      "mean_length": 2294.0
+    },
+    "greedy_no_sticky_actions": {
+      "episodes": 1,
+      "return": 21.0,
+      "length": 2294,
+      "different_seeds_replay_identical_game": true
+    },
+    "hypothesis": "greedy >= sampled - 2 SE; removing environment randomness should not hurt"
+  },
+  "P3_point_reset": {
+    "pass": true,
+    "episodes": 64,
+    "steps": 252905,
+    "points": 1620,
+    "steps_with_wrong_sign": 0,
+    "steps_with_abs_G_above_1": 0,
+    "trailing_steps_after_last_point": 0,
+    "rewards_not_plus_minus_1": 0
+  },
+  "P4_trace": {
+    "first_10_steps": [
+      {
+        "t": 0,
+        "pixels_on_first_frame": 18,
+        "pi(RIGHT|s)": 0.002,
+        "action": "LEFT",
+        "reward": 0.0,
+        "G_t": 0.393,
+        "V(s_t)": 0.281,
+        "A_t": 0.111
+      },
+      {
+        "t": 1,
+        "pixels_changed": 10,
+        "pi(RIGHT|s)": 0.963,
+        "action": "RIGHT",
+        "reward": 0.0,
+        "G_t": 0.397,
+        "V(s_t)": 0.316,
+        "A_t": 0.081
+      },
+      {
+        "t": 2,
+        "pixels_changed": 0,
+        "pi(RIGHT|s)": 0.099,
+        "action": "LEFT",
+        "reward": 0.0,
+        "G_t": 0.401,
+        "V(s_t)": 0.159,
+        "A_t": 0.241
+      },
+      {
+        "t": 3,
+        "pixels_changed": 4,
+        "pi(RIGHT|s)": 0.276,
+        "action": "LEFT",
+        "reward": 0.0,
+        "G_t": 0.405,
+        "V(s_t)": 0.232,
+        "A_t": 0.173
+      },
+      {
+        "t": 4,
+        "pixels_changed": 32,
+        "pi(RIGHT|s)": 0.536,
+        "action": "LEFT",
+        "reward": 0.0,
+        "G_t": 0.409,
+        "V(s_t)": 0.265,
+        "A_t": 0.144
+      },
+      {
+        "t": 5,
+        "pixels_changed": 32,
+        "pi(RIGHT|s)": 0.001,
+        "action": "LEFT",
+        "reward": 0.0,
+        "G_t": 0.413,
+        "V(s_t)": 0.259,
+        "A_t": 0.154
+      },
+      {
+        "t": 6,
+        "pixels_changed": 32,
+        "pi(RIGHT|s)": 0.0,
+        "action": "LEFT",
+        "reward": 0.0,
+        "G_t": 0.417,
+        "V(s_t)": 0.291,
+        "A_t": 0.126
+      },
+      {
+        "t": 7,
+        "pixels_changed": 26,
+        "pi(RIGHT|s)": 1.0,
+        "action": "RIGHT",
+        "reward": 0.0,
+        "G_t": 0.421,
+        "V(s_t)": 0.286,
+        "A_t": 0.135
+      },
+      {
+        "t": 8,
+        "pixels_changed": 2,
+        "pi(RIGHT|s)": 0.272,
+        "action": "LEFT",
+        "reward": 0.0,
+        "G_t": 0.426,
+        "V(s_t)": 0.223,
+        "A_t": 0.202
+      },
+      {
+        "t": 9,
+        "pixels_changed": 2,
+        "pi(RIGHT|s)": 0.234,
+        "action": "LEFT",
+        "reward": 0.0,
+        "G_t": 0.43,
+        "V(s_t)": 0.217,
+        "A_t": 0.213
+      }
+    ],
+    "around_first_point": [
+      {
+        "t": 90,
+        "pixels_changed": 34,
+        "pi(RIGHT|s)": 0.0,
+        "action": "LEFT",
+        "reward": 0.0,
+        "G_t": 0.97,
+        "V(s_t)": 0.963,
+        "A_t": 0.007
+      },
+      {
+        "t": 91,
+        "pixels_changed": 32,
+        "pi(RIGHT|s)": 0.0,
+        "action": "LEFT",
+        "reward": 0.0,
+        "G_t": 0.98,
+        "V(s_t)": 1.014,
+        "A_t": -0.034
+      },
+      {
+        "t": 92,
+        "pixels_changed": 24,
+        "pi(RIGHT|s)": 1.0,
+        "action": "RIGHT",
+        "reward": 0.0,
+        "G_t": 0.99,
+        "V(s_t)": 1.012,
+        "A_t": -0.022
+      },
+      {
+        "t": 93,
+        "pixels_changed": 16,
+        "pi(RIGHT|s)": 1.0,
+        "action": "RIGHT",
+        "reward": 1.0,
+        "G_t": 1.0,
+        "V(s_t)": 1.016,
+        "A_t": -0.016
+      },
+      {
+        "t": 94,
+        "pixels_changed": 40,
+        "pi(RIGHT|s)": 0.0,
+        "action": "LEFT",
+        "reward": 0.0,
+        "G_t": 0.389,
+        "V(s_t)": 0.34,
+        "A_t": 0.049
+      },
+      {
+        "t": 95,
+        "pixels_changed": 16,
+        "pi(RIGHT|s)": 0.999,
+        "action": "RIGHT",
+        "reward": 0.0,
+        "G_t": 0.393,
+        "V(s_t)": 0.35,
+        "A_t": 0.043
+      }
+    ],
+    "first_point_step": 93
+  },
+  "P5_gradient_variance": {
+    "pass": true,
+    "episodes": 48,
+    "constant_baseline": 0.2776,
+    "none": {
+      "total_variance": 13858.6,
+      "ratio_vs_none": 1.0
+    },
+    "constant": {
+      "total_variance": 11290.3,
+      "ratio_vs_none": 0.8147
+    },
+    "learned_V": {
+      "total_variance": 3869.6,
+      "ratio_vs_none": 0.2792
+    },
+    "none_no_point_reset": {
+      "total_variance": 21400.2,
+      "ratio_vs_none": 1.5442
+    },
+    "value_R2_on_returns": 0.602,
+    "learned_V_beats_constant": true,
+    "mean_abs_G": {
+      "reset": 0.469,
+      "no_reset": 0.572
+    },
+    "prediction": "V explains part of G (R^2 > 0); no point reset -> larger |G| and larger variance"
+  },
+  "P2b_part1_policy_sampled": {
+    "pass": null,
+    "episodes": 32,
+    "mean": 14.69,
+    "std": 2.98,
+    "mean_length": 4251.0
+  },
+  "P6_training_summary": {
+    "pass": null
+  },
+  "P6_table": {
+    "none_lr1e-2_s0": {
+      "episodes": 9600,
+      "hours": 2.5,
+      "final_ma100": -7.27,
+      "best_ma100": -4.97,
+      "first_episode_ma100_gt_0": null,
+      "final_entropy": 0.012
+    },
+    "none_lr1e-3_s0": {
+      "episodes": 20816,
+      "hours": 7.5,
+      "final_ma100": 15.01,
+      "best_ma100": 16.17,
+      "first_episode_ma100_gt_0": 2781,
+      "final_entropy": 0.069
+    },
+    "none_lr1e-3_s1": {
+      "episodes": 35632,
+      "hours": 7.5,
+      "final_ma100": 15.21,
+      "best_ma100": 15.95,
+      "first_episode_ma100_gt_0": 3479,
+      "final_entropy": 0.065
+    },
+    "none_lr1e-4_s0": {
+      "episodes": 30032,
+      "hours": 7.51,
+      "final_ma100": 7.09,
+      "best_ma100": 8.46,
+      "first_episode_ma100_gt_0": 15981,
+      "final_entropy": 0.27
+    },
+    "none_lr1e-4_s1": {
+      "episodes": 35680,
+      "hours": 7.5,
+      "final_ma100": 8.76,
+      "best_ma100": 9.2,
+      "first_episode_ma100_gt_0": 16912,
+      "final_entropy": 0.266
+    },
+    "none_lr3e-4_s0": {
+      "episodes": 23440,
+      "hours": 7.5,
+      "final_ma100": 12.25,
+      "best_ma100": 13.12,
+      "first_episode_ma100_gt_0": 6360,
+      "final_entropy": 0.149
+    },
+    "none_lr3e-4_s1": {
+      "episodes": 37648,
+      "hours": 7.5,
+      "final_ma100": 14.66,
+      "best_ma100": 15.81,
+      "first_episode_ma100_gt_0": 6181,
+      "final_entropy": 0.13
+    },
+    "value_lr1e-2_s0": {
+      "episodes": 6624,
+      "hours": 2.5,
+      "final_ma100": 4.0,
+      "best_ma100": 6.45,
+      "first_episode_ma100_gt_0": 2703,
+      "final_entropy": 0.02
+    },
+    "value_lr1e-3_s0": {
+      "episodes": 17664,
+      "hours": 7.51,
+      "final_ma100": 16.03,
+      "best_ma100": 17.17,
+      "first_episode_ma100_gt_0": 1908,
+      "final_entropy": 0.081
+    },
+    "value_lr1e-3_s1": {
+      "episodes": 24224,
+      "hours": 7.5,
+      "final_ma100": 17.06,
+      "best_ma100": 18.18,
+      "first_episode_ma100_gt_0": 1621,
+      "final_entropy": 0.05
+    },
+    "value_lr1e-4_s0": {
+      "episodes": 22416,
+      "hours": 7.51,
+      "final_ma100": 9.46,
+      "best_ma100": 10.37,
+      "first_episode_ma100_gt_0": 9407,
+      "final_entropy": 0.257
+    },
+    "value_lr1e-4_s1": {
+      "episodes": 18528,
+      "hours": 7.51,
+      "final_ma100": 7.57,
+      "best_ma100": 8.49,
+      "first_episode_ma100_gt_0": 9183,
+      "final_entropy": 0.266
+    },
+    "value_lr3e-4_s0": {
+      "episodes": 24368,
+      "hours": 7.5,
+      "final_ma100": 12.78,
+      "best_ma100": 13.67,
+      "first_episode_ma100_gt_0": 5274,
+      "final_entropy": 0.128
+    },
+    "value_lr3e-4_s1": {
+      "episodes": 16624,
+      "hours": 7.51,
+      "final_ma100": 13.9,
+      "best_ma100": 14.22,
+      "first_episode_ma100_gt_0": 3661,
+      "final_entropy": 0.148
+    }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "baseline": "none",
+  "lr": 0.001,
+  "gamma": 0.99,
+  "hidden": 200,
+  "n_envs": 16,
+  "lr_value": 0.001,
+  "value_steps": 3,
+  "max_episodes": 100000,
+  "max_hours": 7.5,
+  "seed": 0,
+  "reset_at_point": true,
+  "torch_threads": 4,
+  "ckpt_every": 10,
+  "out": "results/pong/none_lr1e-3_s0"
+}
